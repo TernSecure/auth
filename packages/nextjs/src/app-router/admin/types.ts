@@ -35,12 +35,17 @@ export const DEFAULT_SESSION_COOKIE_OPTIONS: CookieOptions = {
   priority: 'high',
 };
 
+/**
+ * Defaults for the auth cookies (idToken, refreshToken, customToken) written by the API handler.
+ * Any field left unset in `ApiHandlerOptions.cookies` falls back to the value here.
+ * `domain` has no default: the cookie is host-only unless a domain is configured.
+ */
 export const DEFAULT_ID_REFRESH_TOKEN_COOKIE_OPTIONS: CookieOptions = {
   httpOnly: true,
   path: '/',
   secure: process.env.NODE_ENV === 'production',
   sameSite: 'strict',
-  maxAge: 12 * 60 * 60 * 24, // twelve days
+  maxAge: 365 * 24 * 60 * 60, // one year
   priority: 'high',
 };
 
@@ -275,12 +280,23 @@ export class CookieUtils {
  * - checkRevoked: Token revocation checking
  */
 export type ApiHandlerOptions = AuthenticateRequestOptions & {
+  /**
+   * Attributes for the auth cookies, used when they are created, refreshed and cleared.
+   * Optional; each unset field falls back to `DEFAULT_ID_REFRESH_TOKEN_COOKIE_OPTIONS`:
+   * - path: '/'
+   * - httpOnly: true
+   * - secure: true in production
+   * - sameSite: 'strict' (still works across sibling subdomains of the same site)
+   * - maxAge: one year
+   * - priority: 'high'
+   * - domain: unset (host-only). Set e.g. '.app.ternsecure.com' to share across subdomains.
+   */
   cookies?: CookieOptions;
 };
 
 export const DEFAULT_API_HANDLER_OPTIONS: Partial<ApiHandlerOptions> = {
     tenantId: undefined,
-    cookies: DEFAULT_SESSION_COOKIE_OPTIONS,
+    cookies: DEFAULT_ID_REFRESH_TOKEN_COOKIE_OPTIONS,
     enableCustomToken: false,
     debug: false,
     revokeRefreshTokensOnSignOut: true,

@@ -1,4 +1,4 @@
-import type { AuthenticateRequestOptions, RequestProcessorContext } from '@tern-secure/backend';
+import type { RequestProcessorContext } from '@tern-secure/backend';
 import { clearSessionCookie } from '@tern-secure/backend/admin';
 import { ternDecodeJwtUnguarded } from '@tern-secure/backend/jwt';
 
@@ -13,7 +13,7 @@ import {
   SessionResponseHelper,
 } from './responses';
 import { processSignInCreate } from './signInCreateHandler';
-import type { SessionSubEndpoint, SignInSubEndpoint, } from './types';
+import type { ApiHandlerOptions, SessionSubEndpoint, SignInSubEndpoint, } from './types';
 import {
   extractSessionRequestData,
   validateCsrfToken,
@@ -24,7 +24,7 @@ import {
 
 const sessionEndpointHandler = async (
   context: RequestProcessorContext,
-  config: AuthenticateRequestOptions,
+  config: ApiHandlerOptions,
 ): Promise<Response> => {
   const { subEndpoint, method, referrer } = context;
 
@@ -110,7 +110,10 @@ const sessionEndpointHandler = async (
     };
 
     const handleRevokeSession = async (cookieStore: NextCookieStore): Promise<Response> => {
-      const res = await clearSessionCookie(cookieStore);
+      const res = await clearSessionCookie(cookieStore, {
+        tenantId: config.tenantId,
+        cookies: config.cookies,
+      });
       return SessionResponseHelper.createRevokeResponse(res);
     };
 

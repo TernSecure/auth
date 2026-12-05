@@ -1,6 +1,7 @@
 'use server';
 import { handleFirebaseAuthError } from '@tern-secure/shared/errors';
 import type {
+  CookieDeleteOptions,
   CookieStore,
   SessionParams,
   SessionResult,
@@ -203,6 +204,20 @@ export async function createSessionCookie(
  * @param cookieStore - Cookie store interface for managing cookies
  * @param options - TernSecure handler options containing cookie configurations
  */
+/**
+ * Path/domain to delete with. Undefined when no domain is configured, which keeps
+ * the original host-only delete behaviour.
+ */
+function getCookieDeleteOptions(
+  options?: TernSecureHandlerOptions,
+): CookieDeleteOptions | undefined {
+  const domain = options?.cookies?.domain?.trim();
+  if (!domain) {
+    return undefined;
+  }
+  return { path: options?.cookies?.path ?? DEFAULT_COOKIE_OPTIONS.path, domain };
+}
+
 export async function clearSessionCookie(
   cookieStore: CookieStore,
   options?: TernSecureHandlerOptions,
@@ -217,28 +232,33 @@ export async function clearSessionCookie(
 
     const deletionPromises: Promise<void>[] = [];
 
+    // Cookies are only removed when path and domain match how they were set.
+    // Without a configured domain this stays a plain host-only delete.
+    const deleteOptions = getCookieDeleteOptions(options);
+    const deleteCookie = (name: string) => cookieStore.delete(name, deleteOptions);
+
     // Delete all cookie types
     // Session cookie (only if it was configured)
     if (options?.cookies) {
-      deletionPromises.push(cookieStore.delete(sessionCookieName));
+      deletionPromises.push(deleteCookie(sessionCookieName));
     }
 
     // Always delete default cookies
     const idTokenCookieName = getCookieName(constants.Cookies.IdToken, cookiePrefix);
-    deletionPromises.push(cookieStore.delete(idTokenCookieName));
+    deletionPromises.push(deleteCookie(idTokenCookieName));
 
     const refreshTokenCookieName = getCookieName(constants.Cookies.Refresh, cookiePrefix);
-    deletionPromises.push(cookieStore.delete(refreshTokenCookieName));
+    deletionPromises.push(deleteCookie(refreshTokenCookieName));
 
     const customTokenCookieName = getCookieName(constants.Cookies.Custom, cookiePrefix);
-    deletionPromises.push(cookieStore.delete(customTokenCookieName));
+    deletionPromises.push(deleteCookie(customTokenCookieName));
 
     // Delete auth_time cookie
     const authTimeCookieName = constants.Cookies.TernAut;
-    deletionPromises.push(cookieStore.delete(authTimeCookieName));
+    deletionPromises.push(deleteCookie(authTimeCookieName));
 
     // Also delete legacy cookie names for backward compatibility
-    deletionPromises.push(cookieStore.delete(constants.Cookies.Session));
+    deletionPromises.push(deleteCookie(constants.Cookies.Session));
 
     await Promise.all(deletionPromises);
 

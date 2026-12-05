@@ -1,20 +1,23 @@
-import type { AuthenticateRequestOptions } from '@tern-secure/backend';
 import { createRequestProcessor, createTernSecureRequest } from '@tern-secure/backend';
 
 import { TENANT_ID } from './constants';
+import { resolveCookieOptions } from './cookieOptionsHelper';
 import { EndpointRouter } from './endpointRouter';
 import { createApiErrorResponse } from './responses';
+import type { ApiHandlerOptions } from './types';
 import { DEFAULT_API_HANDLER_OPTIONS } from './types';
 
 /**
  * Create API route handlers with unified options
  * Uses the same AuthenticateRequestOptions as middleware
  */
-export function createTernSecureNextJsHandler(options?: AuthenticateRequestOptions) {
-  const config: AuthenticateRequestOptions = {
+export function createTernSecureNextJsHandler(options?: ApiHandlerOptions) {
+  const config: ApiHandlerOptions = {
     ...DEFAULT_API_HANDLER_OPTIONS,
     ...options,
     tenantId: options?.tenantId || TENANT_ID,
+    // Field-by-field merge so a partial `cookies` keeps the defaults for unset fields.
+    cookies: resolveCookieOptions(options?.cookies),
   };
 
   const handler = async (request: Request): Promise<Response> => {
