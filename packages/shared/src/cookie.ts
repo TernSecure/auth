@@ -73,3 +73,69 @@ export const getCookiePrefix = (): string => {
 export const getCookieName = (baseName: string, prefix?: string): string => {
   return prefix ? `${prefix}${baseName}` : baseName;
 };
+
+const ONE_YEAR_IN_SECONDS = 365 * 24 * 60 * 60;
+
+/**
+ * Default attributes for the auth cookies (idToken, refreshToken, customToken).
+ * Shared by the API handler and the middleware so both write identical cookies.
+ * `domain` has no default: the cookie is host-only unless a domain is configured.
+ */
+export const DEFAULT_AUTH_COOKIE_OPTIONS: Readonly<CookieOptions> = Object.freeze({
+  httpOnly: true,
+  path: '/',
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'strict',
+  maxAge: ONE_YEAR_IN_SECONDS,
+  priority: 'high',
+});
+
+export type ResolvedCookieOptions = Required<
+  Pick<CookieOptions, 'path' | 'httpOnly' | 'secure' | 'sameSite'>
+> &
+  Pick<CookieOptions, 'maxAge' | 'priority' | 'domain'>;
+
+/** Returns a usable cookie domain, or undefined (host-only). Blank strings count as unset. */
+const normalizeDomain = (domain: string | undefined): string | undefined => {
+  const trimmed = domain?.trim();
+  return trimmed ? trimmed : undefined;
+};
+
+/** Adds `domain` only when it is set, so an unset domain stays host-only. */
+const withDomain = <T extends object>(options: T, domain: string | undefined): T & { domain?: string } => {
+  return domain ? { ...options, domain } : options;
+};
+
+/**
+ * Merges configured cookie options over the defaults, field by field.
+ * Every field is optional; each unset field uses `defaults`. Idempotent.
+ */
+export function resolveCookieOptions(
+  cookies?: CookieOptions,
+  defaults: CookieOptions = DEFAULT_AUTH_COOKIE_OPTIONS,
+): ResolvedCookieOptions {
+  return withDomain(
+    {
+      path: cookies?.path ?? defaults.path ?? '/',
+      httpOnly: cookies?.httpOnly ?? defaults.httpOnly ?? true,
+      secure: cookies?.secure ?? defaults.secure ?? process.env.NODE_ENV === 'production',
+      sameSite: cookies?.sameSite ?? defaults.sameSite ?? 'strict',
+      maxAge: cookies?.maxAge ?? defaults.maxAge,
+      priority: cookies?.priority ?? defaults.priority,
+    },
+    normalizeDomain(cookies?.domain ?? defaults.domain),
+  );
+}
+
+/**
+ * Options for the auth_time cookie. It keeps fixed attributes (readable by the client,
+ * always secure, strict, one year) but shares `path` and `domain` with the auth cookies
+ * so it is visible on the same hosts and cleared together with them.
+ */
+export function getAuthTimeCookieOptions(cookies?: CookieOptions): CookieOptions {
+  const { path, domain } = resolveCookieOptions(cookies);
+  return withDomain(
+    { path, secure: true, sameSite: 'strict' as const, maxAge: ONE_YEAR_IN_SECONDS },
+    domain,
+  );
+}

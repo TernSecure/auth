@@ -1,3 +1,8 @@
+import {
+  DEFAULT_AUTH_COOKIE_OPTIONS,
+  getAuthTimeCookieOptions as getSharedAuthTimeCookieOptions,
+  resolveCookieOptions as resolveSharedCookieOptions,
+} from '@tern-secure/shared/cookie';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -49,7 +54,20 @@ describe('cookie options (TAS-8)', () => {
 
   it('gives the auth_time cookie the same path and domain', () => {
     const options = getAuthTimeCookieOptions({ cookies: { domain: '.app.ternsecure.com', path: '/app' } });
-    expect(options).toEqual({ path: '/app', domain: '.app.ternsecure.com', secure: true, maxAge: ONE_YEAR });
+    expect(options).toEqual({
+      path: '/app',
+      domain: '.app.ternsecure.com',
+      secure: true,
+      sameSite: 'strict',
+      maxAge: ONE_YEAR,
+    });
+  });
+
+  it('uses the same defaults as the middleware token refresh (TAS-13)', () => {
+    expect(DEFAULT_ID_REFRESH_TOKEN_COOKIE_OPTIONS).toEqual(DEFAULT_AUTH_COOKIE_OPTIONS);
+    const cookies = { domain: '.app.ternsecure.com', maxAge: 60 };
+    expect(getIdTokenCookieOptions({ cookies })).toEqual(resolveSharedCookieOptions(cookies));
+    expect(getAuthTimeCookieOptions({ cookies })).toEqual(getSharedAuthTimeCookieOptions(cookies));
   });
 
   it('deletes with the same path and domain the cookies were set with', () => {

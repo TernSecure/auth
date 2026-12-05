@@ -291,3 +291,85 @@ describe('authenticateRequest cookie handling', () => {
     expect(refreshExpiredIdTokenMock).not.toHaveBeenCalled();
   });
 });
+
+describe('middleware refresh cookies follow configured cookie options (TAS-13)', () => {
+  const SHARED_DOMAIN = '.app.ternsecure.com';
+
+  const refreshContext = () => {
+    const ternAuth = Math.floor(Date.now() / 1000) - 60;
+    const context = buildContext({
+      ternAuth,
+      idTokenInCookie: undefined,
+      refreshTokenInCookie: 'refresh-token',
+      session: { maxAge: '1h' },
+    });
+    mockedCreateRequestProcessor.mockReturnValue(context);
+    mockedVerifyToken.mockResolvedValue({
+      data: createDecodedToken(ternAuth),
+      errors: undefined,
+    } as any);
+    return context;
+  };
+
+  const refreshedIdTokenCookie = () => {
+    const headers = mockedSignedIn.mock.calls[0][2] as Headers;
+    return headers.get('Set-Cookie') ?? '';
+  };
+
+  it('writes a host-only id token cookie with the defaults when no cookies are configured', async () => {
+    refreshContext();
+
+    await authenticateRequest(request, mockOptions);
+
+    expect(refreshExpiredIdTokenMock).toHaveBeenCalledTimes(1);
+    const cookie = refreshedIdTokenCookie();
+    expect(cookie).toContain(`${constants.Cookies.IdToken}=new-id-token`);
+    expect(cookie).toContain('Path=/');
+    expect(cookie).toContain('HttpOnly');
+    expect(cookie).toContain('SameSite=Strict');
+    expect(cookie).toContain(`Max-Age=${365 * 24 * 60 * 60}`);
+    expect(cookie).not.toMatch(/Domain=/i);
+  });
+
+  it('writes the refreshed id token cookie on the configured domain', async () => {
+    refreshContext();
+
+    await authenticateRequest(request, {
+      ...mockOptions,
+      cookies: { domain: SHARED_DOMAIN, maxAge: 60 },
+    });
+
+    const cookie = refreshedIdTokenCookie();
+    expect(cookie).toContain(`Domain=${SHARED_DOMAIN}`);
+    expect(cookie).toContain('Max-Age=60');
+    expect(cookie).toContain('HttpOnly');
+    expect(cookie).toContain('Path=/');
+  });
+
+  it('writes the auth_time cookie on the configured domain', async () => {
+    const authTime = Math.floor(Date.now() / 1000) - 60;
+    const context = buildContext({
+      ternAuth: 0,
+      idTokenInCookie: 'cookie-id-token',
+      refreshTokenInCookie: 'refresh-token',
+      session: { maxAge: '1h' },
+    });
+    mockedCreateRequestProcessor.mockReturnValue(context);
+    mockedTernDecodeJwt.mockReturnValue({
+      data: { payload: { iat: authTime, auth_time: authTime } },
+      errors: null,
+    } as any);
+    mockedVerifyToken.mockResolvedValue({
+      data: createDecodedToken(authTime),
+      errors: undefined,
+    } as any);
+
+    await authenticateRequest(request, { ...mockOptions, cookies: { domain: SHARED_DOMAIN } });
+
+    const cookie = refreshedIdTokenCookie();
+    expect(cookie).toContain(`${constants.Cookies.TernAut}=${authTime}`);
+    expect(cookie).toContain(`Domain=${SHARED_DOMAIN}`);
+    expect(cookie).toContain('Secure');
+    expect(cookie).toContain('SameSite=Strict');
+  });
+});
