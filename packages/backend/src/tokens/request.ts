@@ -102,8 +102,7 @@ export async function authenticateRequest(
 
     const cookiePrefix = getCookiePrefix();
     const idTokenCookieName = getCookieNameEnvironment(constants.Cookies.IdToken, cookiePrefix);
-    // Same attributes (including domain) as the API handler, so the refreshed cookie
-    // replaces the one set at sign-in instead of shadowing it with a host-only copy.
+    
     headers.append(
       'Set-Cookie',
       serializeCookie(idTokenCookieName, idToken, resolveCookieOptions(options.cookies)),
