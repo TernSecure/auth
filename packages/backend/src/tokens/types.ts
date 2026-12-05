@@ -1,4 +1,5 @@
 import type { StringValue } from '@tern-secure/shared/ms';
+import type { CookieOptions } from '@tern-secure/types';
 
 import type { AppCheckOptions, CheckRevokedOptions } from '../adapters';
 import type { ApiClient } from '../fireRestApi';
@@ -49,6 +50,13 @@ export type AuthenticateRequestOptions = {
   enableCustomToken?: boolean;
   revokeRefreshTokensOnSignOut?: boolean;
   appCheck?: AppCheckOptions;
+  /**
+   * Attributes for the auth cookies written when an expired ID token is refreshed
+   * (middleware) and when cookies are created or cleared (API handler).
+   * Optional; each unset field uses `DEFAULT_AUTH_COOKIE_OPTIONS`. Pass the same value to
+   * the middleware and the API handler, e.g. `domain: '.app.ternsecure.com'`.
+   */
+  cookies?: CookieOptions;
 } & VerifyTokenVOptions;
 
 export type { TernSecureUserData };

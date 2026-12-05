@@ -1,4 +1,5 @@
 import type { AuthenticateRequestOptions } from '@tern-secure/backend';
+import { DEFAULT_AUTH_COOKIE_OPTIONS } from '@tern-secure/shared/cookie';
 import type {
   AuthEndpoint,
   AuthSubEndpoint,
@@ -36,19 +37,11 @@ export const DEFAULT_SESSION_COOKIE_OPTIONS: CookieOptions = {
 };
 
 /**
- * Defaults for the auth cookies (idToken, refreshToken, customToken) written by the API handler.
- * Any field left unset in `ApiHandlerOptions.cookies` falls back to the value here.
+ * Defaults for the auth cookies (idToken, refreshToken, customToken), shared with the middleware.
+ * Any field left unset in `cookies` falls back to the value here.
  * `domain` has no default: the cookie is host-only unless a domain is configured.
  */
-export const DEFAULT_ID_REFRESH_TOKEN_COOKIE_OPTIONS: CookieOptions = {
-  httpOnly: true,
-  path: '/',
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'strict',
-  maxAge: 365 * 24 * 60 * 60, // one year
-  priority: 'high',
-};
-
+export const DEFAULT_ID_REFRESH_TOKEN_COOKIE_OPTIONS: CookieOptions = { ...DEFAULT_AUTH_COOKIE_OPTIONS };
 
 export const FIXED_TOKEN_CONFIGS = {
   id: {

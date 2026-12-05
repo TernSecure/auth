@@ -14,7 +14,13 @@ import type { RequestState, SignedInState, SignedOutState } from './authstate';
 import { AuthErrorReason, signedIn, signedOut } from './authstate';
 import type { RequestProcessorContext } from './c-authenticateRequestProcessor';
 import { createRequestProcessor } from './c-authenticateRequestProcessor';
-import { getCookieNameEnvironment, getCookiePrefix } from './cookie';
+import {
+  getAuthTimeCookieOptions,
+  getCookieNameEnvironment,
+  getCookiePrefix,
+  resolveCookieOptions,
+  serializeCookie,
+} from './cookie';
 import { createTernSecureRequest } from './ternSecureRequest';
 import type { AuthenticateRequestOptions } from './types';
 import { verifyToken } from './verify';
@@ -94,13 +100,13 @@ export async function authenticateRequest(
     const headers = new Headers();
     const { idToken } = refreshedData;
 
-    const maxAge = 365 * 24 * 60 * 60;
     const cookiePrefix = getCookiePrefix();
     const idTokenCookieName = getCookieNameEnvironment(constants.Cookies.IdToken, cookiePrefix);
-    const baseCookieAttributes = 'HttpOnly; Secure; SameSite=Strict; Max-Age=' + `${maxAge}; Path=/`;
-
-    const idTokenCookie = `${idTokenCookieName}=${idToken}; ${baseCookieAttributes};`;
-    headers.append('Set-Cookie', idTokenCookie);
+    
+    headers.append(
+      'Set-Cookie',
+      serializeCookie(idTokenCookieName, idToken, resolveCookieOptions(options.cookies)),
+    );
 
     const { data: decoded, errors } = await verifyToken(idToken, options);
     if (errors) {
@@ -171,9 +177,14 @@ export async function authenticateRequest(
       }
 
       const headers = new Headers();
-      const oneYearInSeconds = 365 * 24 * 60 * 60;
-      const ternAutCookie = `${constants.Cookies.TernAut}=${authTime}; Max-Age=${oneYearInSeconds}; Secure; SameSite=Strict; Path=/`;
-      headers.append('Set-Cookie', ternAutCookie);
+      headers.append(
+        'Set-Cookie',
+        serializeCookie(
+          constants.Cookies.TernAut,
+          String(authTime),
+          getAuthTimeCookieOptions(options.cookies),
+        ),
+      );
 
       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       return signedIn(context, verifiedToken, headers, context.idTokenInCookie!);

@@ -32,9 +32,14 @@ NEXT_PUBLIC_FIREBASE_APP_ID=
 FIREBASE_ADMIN_CLIENT_EMAIL=
 FIREBASE_ADMIN_PRIVATE_KEY=
 ``` 
-## Auth handler cookie options
+## Auth cookie options
 
-`createTernSecureNextJsHandler(options)` takes `ApiHandlerOptions`. Its `cookies` field controls the auth cookies (ID token, refresh token, custom token and `auth_time`) when they are created, refreshed and cleared on sign-out.
+The `cookies` option controls the auth cookies (ID token, refresh token, custom token and `auth_time`). Two places write these cookies, and both accept the same `cookies` option:
+
+- **The API handler**, `createTernSecureNextJsHandler(options)`, creates the cookies at sign-in, refreshes them through `/sessions/refresh`, and clears them on sign-out.
+- **The middleware**, `ternSecureProxy(handler, options)`, rewrites the ID token and `auth_time` cookies when it refreshes an expired ID token.
+
+**Pass the same `cookies` to both.** If the middleware gets a different value, a refresh writes a second cookie with the same name, for example a host-only one next to the shared one. The browser then sends both, the server reads the stale one, and the user ends up signed out.
 
 `cookies` is optional, and so is every field in it. Any field you leave out uses its default:
 
@@ -54,10 +59,12 @@ FIREBASE_ADMIN_PRIVATE_KEY=
 // lib/auth.ts
 import type { ApiHandlerOptions } from '@tern-secure/nextjs/admin';
 
+export const authCookies: ApiHandlerOptions['cookies'] = {
+  domain: '.app.ternsecure.com',
+};
+
 export const authHandlerOptions: ApiHandlerOptions = {
-  cookies: {
-    domain: '.app.ternsecure.com',
-  },
+  cookies: authCookies,
 };
 ```
 
@@ -67,6 +74,19 @@ import { createTernSecureNextJsHandler } from '@tern-secure/nextjs/admin';
 import { authHandlerOptions } from '@/lib/auth';
 
 export const { GET, POST } = createTernSecureNextJsHandler(authHandlerOptions);
+```
+
+```ts
+// proxy.ts (or middleware.ts)
+import { ternSecureProxy } from '@tern-secure/nextjs/server';
+import { authCookies } from '@/lib/auth';
+
+export default ternSecureProxy(
+  async (auth, request) => {
+    /* ... */
+  },
+  { cookies: authCookies },
+);
 ```
 
 If you sign out with the `clearNextSessionCookie` server action, pass it the same `cookies` so it deletes the cookies on that domain:
