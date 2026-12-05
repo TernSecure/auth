@@ -32,3 +32,45 @@ NEXT_PUBLIC_FIREBASE_APP_ID=
 FIREBASE_ADMIN_CLIENT_EMAIL=
 FIREBASE_ADMIN_PRIVATE_KEY=
 ``` 
+## Auth handler cookie options
+
+`createTernSecureNextJsHandler(options)` takes `ApiHandlerOptions`. Its `cookies` field controls the auth cookies (ID token, refresh token, custom token and `auth_time`) when they are created, refreshed and cleared on sign-out.
+
+`cookies` is optional, and so is every field in it. Any field you leave out uses its default:
+
+| Option     | Default                         | Notes |
+| ---------- | ------------------------------- | ----- |
+| `path`     | `'/'`                           | |
+| `httpOnly` | `true`                          | |
+| `secure`   | `true` in production            | `process.env.NODE_ENV === 'production'` |
+| `sameSite` | `'strict'`                      | `'strict'` still works across sibling subdomains of the same site, e.g. `auth.app.ternsecure.com` and `acme.app.ternsecure.com`. |
+| `maxAge`   | one year (`31536000` seconds)   | |
+| `priority` | `'high'`                        | |
+| `domain`   | not set (host-only cookie)      | Set it to share the session across subdomains. |
+
+### Sharing the session across subdomains
+
+```ts
+// lib/auth.ts
+import type { ApiHandlerOptions } from '@tern-secure/nextjs/admin';
+
+export const authHandlerOptions: ApiHandlerOptions = {
+  cookies: {
+    domain: '.app.ternsecure.com',
+  },
+};
+```
+
+```ts
+// app/api/auth/[[...auth]]/route.ts
+import { createTernSecureNextJsHandler } from '@tern-secure/nextjs/admin';
+import { authHandlerOptions } from '@/lib/auth';
+
+export const { GET, POST } = createTernSecureNextJsHandler(authHandlerOptions);
+```
+
+If you sign out with the `clearNextSessionCookie` server action, pass it the same `cookies` so it deletes the cookies on that domain:
+
+```ts
+await clearNextSessionCookie({ cookies: authHandlerOptions.cookies });
+```

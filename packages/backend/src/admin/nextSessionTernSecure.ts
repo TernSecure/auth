@@ -182,30 +182,30 @@ export async function ClearNextSessionCookie(
     const idTokenCookieName = getCookieName(constants.Cookies.IdToken, cookiePrefix);
     const idTokenCookie = cookieStore.get(idTokenCookieName);
 
+    // Cookies are only removed when path and domain match how they were set,
+    // so every auth cookie is deleted with the caller's path/domain.
+    const domain = deleteOptions?.domain?.trim() || undefined;
     const finalDeleteOptions = {
-      path: deleteOptions?.path,
-      domain: deleteOptions?.domain,
-      httpOnly: deleteOptions?.httpOnly,
-      secure: deleteOptions?.secure,
-      sameSite: deleteOptions?.sameSite,
-    };
-
-    const idRefreshCustomTokenDeleteOptions = {
-      path: '/',
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict' as const,
+      path: deleteOptions?.path ?? '/',
+      httpOnly: deleteOptions?.httpOnly ?? true,
+      secure: deleteOptions?.secure ?? process.env.NODE_ENV === 'production',
+      sameSite: deleteOptions?.sameSite ?? ('strict' as const),
+      ...(domain ? { domain } : {}),
     };
 
     cookieStore.delete({ name: SESSION_CONSTANTS.COOKIE_NAME, ...finalDeleteOptions });
-    cookieStore.delete({ name: constants.Cookies.TernAut });
-    
-    cookieStore.delete({ name: idTokenCookieName, ...idRefreshCustomTokenDeleteOptions });
+    cookieStore.delete({
+      name: constants.Cookies.TernAut,
+      path: finalDeleteOptions.path,
+      ...(domain ? { domain } : {}),
+    });
+
+    cookieStore.delete({ name: idTokenCookieName, ...finalDeleteOptions });
     cookieStore.delete({
       name: getCookieName(constants.Cookies.Refresh, cookiePrefix),
-      ...idRefreshCustomTokenDeleteOptions,
+      ...finalDeleteOptions,
     });
-    cookieStore.delete({ name: constants.Cookies.Custom, ...idRefreshCustomTokenDeleteOptions });
+    cookieStore.delete({ name: constants.Cookies.Custom, ...finalDeleteOptions });
 
     const shouldRevokeTokens =
       deleteOptions?.revokeRefreshTokensOnSignOut ??

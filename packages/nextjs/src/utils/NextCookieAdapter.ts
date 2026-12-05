@@ -1,4 +1,4 @@
-import type { CookieOptions, CookieStore } from '@tern-secure/types';
+import type { CookieDeleteOptions, CookieOptions, CookieStore } from '@tern-secure/types';
 import { cookies } from 'next/headers';
 
 export class NextCookieStore implements CookieStore {
@@ -13,8 +13,12 @@ export class NextCookieStore implements CookieStore {
     cookieStore.set(name, value, options);
   }
 
-  async delete(name: string): Promise<void> {
+  async delete(name: string, options?: CookieDeleteOptions): Promise<void> {
     const cookieStore = await cookies();
-    cookieStore.delete(name);
+    if (!options) {
+      cookieStore.delete(name);
+      return;
+    }
+    cookieStore.delete({ name, ...options });
   }
 }

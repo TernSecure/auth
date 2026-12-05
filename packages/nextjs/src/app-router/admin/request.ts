@@ -8,7 +8,7 @@ import type { NextCookieStore } from '../../utils/NextCookieAdapter';
 import {
   FIREBASE_API_KEY,
 } from './constants';
-import { getIdTokenCookieOptions } from './cookieOptionsHelper';
+import { getAuthTimeCookieOptions, getIdTokenCookieOptions } from './cookieOptionsHelper';
 import type { ApiHandlerOptions } from './types';
 
 export async function refreshCookieWithIdToken(
@@ -26,7 +26,7 @@ export async function refreshCookieWithIdToken(
     apiClient: backendClient,
   };
 
-  const COOKIE_OPTIONS = getIdTokenCookieOptions();
+  const COOKIE_OPTIONS = getIdTokenCookieOptions(config);
 
   const { createCustomIdAndRefreshToken } = getAuth(authOptions);
 
@@ -53,7 +53,7 @@ export async function refreshCookieWithIdToken(
     cookieStore.set(
       constants.Cookies.TernAut,
       customTokens.auth_time.toString(),
-      { secure: true, maxAge: 365 * 24 * 60 * 60 }
+      getAuthTimeCookieOptions(config),
     ),
   ];
 

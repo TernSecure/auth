@@ -1,12 +1,13 @@
-import type { AuthenticateRequestOptions, RequestProcessorContext } from '@tern-secure/backend';
+import type { RequestProcessorContext } from '@tern-secure/backend';
 import type { AuthEndpoint } from '@tern-secure/types';
 
 import { sessionEndpointHandler, signInEndpointHandler } from './handlers';
 import { createApiErrorResponse } from './responses';
+import type { ApiHandlerOptions } from './types';
 
 export interface EndpointHandler {
   canHandle(endpoint: AuthEndpoint): boolean;
-  handle(context: RequestProcessorContext, config: AuthenticateRequestOptions): Promise<Response>;
+  handle(context: RequestProcessorContext, config: ApiHandlerOptions): Promise<Response>;
 }
 
 class SessionsHandler implements EndpointHandler {
@@ -16,7 +17,7 @@ class SessionsHandler implements EndpointHandler {
 
   async handle(
     context: RequestProcessorContext,
-    config: AuthenticateRequestOptions,
+    config: ApiHandlerOptions,
   ): Promise<Response> {
     return await sessionEndpointHandler(context, config);
   }
@@ -27,7 +28,7 @@ class UsersHandler implements EndpointHandler {
     return endpoint === 'users';
   }
 
-  handle(_context: RequestProcessorContext, _config: AuthenticateRequestOptions): Promise<Response> {
+  handle(_context: RequestProcessorContext, _config: ApiHandlerOptions): Promise<Response> {
     return Promise.resolve(
       createApiErrorResponse('ENDPOINT_NOT_IMPLEMENTED', 'Users endpoint not implemented', 501),
     );
@@ -54,7 +55,7 @@ export class EndpointRouter {
 
   static async route(
     context: RequestProcessorContext,
-    config: AuthenticateRequestOptions,
+    config: ApiHandlerOptions,
   ): Promise<Response> {
     const { endpoint } = context;
 
