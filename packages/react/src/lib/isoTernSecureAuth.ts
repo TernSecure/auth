@@ -455,6 +455,18 @@ export class IsoTernSecureAuth implements TernSecureAuth {
     await this.ternui.signOut();
   };
 
+  get tenantId(): string | null {
+    return this.ternui?.tenantId ?? null;
+  }
+
+  setTenantId = (tenantId: string | null): void => {
+    if (this.ternui && this.isReady) {
+      this.ternui.setTenantId(tenantId);
+    } else {
+      this.premountState.methodCalls.set('setTenantId', () => this.ternui?.setTenantId(tenantId));
+    }
+  };
+
   get currentSession(): SignedInSession | null {
     if (!this.ternui) {
       return null;

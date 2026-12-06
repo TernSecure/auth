@@ -3,6 +3,7 @@ import type { SignUpModalProps } from '@tern-secure/types';
 import React from 'react';
 
 import { SignUpContext } from '../../ctx';
+import { useTenantIdFromUrl } from '../../hooks/useTenantIdFromUrl';
 import { Route, Switch } from '../../router';
 import type { SignUpProps } from '../../types';
 import { SignUpStart } from './SignUpStart';
@@ -17,6 +18,7 @@ function RedirectToSignUp() {
 }
 
 function SignUpRoutes(): React.JSX.Element {
+  useTenantIdFromUrl();
   return (
     <div className="tern">
       <Switch>

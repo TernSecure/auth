@@ -166,7 +166,18 @@ export type TernSecureAuthOptions = TernSecureOptionsNavigation &
   SignUpForceRedirectUrl &
   SignUpFallbackRedirectUrl &
   AfterSignOutUrl & {
+    /**
+     * Static Firebase tenant ID. Locks sign-in to one known tenant.
+     * When set, it always wins over a tenant read from the URL (`tenantIdParam`).
+     */
     tenantId?: string;
+    /**
+     * Name of a query parameter (for example `"org_id"`) that `SignIn` and `SignUp`
+     * read to pick the Firebase tenant at runtime. Off by default.
+     * Ignored when a static `tenantId` is set. The value is only a hint for which
+     * tenant to sign in against: Firebase checks that the user exists in it.
+     */
+    tenantIdParam?: string;
     appName?: string;
     apiUrl?: string;
     sdkMetadata?: TernAuthSDK;
@@ -329,6 +340,15 @@ export interface TernSecureAuth {
 
   /** Sign out the current user */
   signOut: SignOut;
+
+  /** The Firebase tenant ID the next sign-in call will use. `null` for project-level sign-in. */
+  tenantId: string | null;
+
+  /**
+   * Sets the Firebase tenant for the next sign-in call, without initializing Firebase again.
+   * A user who is already signed in is not changed. Pass `null` to sign in at project level.
+   */
+  setTenantId: (tenantId: string | null) => void;
 
   /** Mounts a sign-in component
    * @param targetNode HTMLDivElement where the component will be mounted

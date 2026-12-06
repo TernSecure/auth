@@ -5,6 +5,7 @@ import React from 'react';
 
 import { PromiseAuthProvider } from '../../boundary/PromiseAuthProvider';
 import { getTernSecureAuthData } from '../../server/data/getAuthDataFromRequest';
+import { getForwardedTenantId } from '../../server/forwardedRequestHeaders';
 import { isNext13 } from '../../server/sdk-versions';
 import type { TernSecureNextProps } from '../../types';
 import { allNextProviderPropsWithEnv } from '../../utils/allNextProviderProps';
@@ -24,6 +25,11 @@ const getNonceHeaders = React.cache(async function getNonceHeaders() {
   return nonce 
     ? nonce
     : getScriptNonceFromHeader(headersList.get('Content-Security-Policy') || '') || '';
+});
+
+/** Tenant the proxy resolved for this request (TAS-9). The proxy always overwrites this header. */
+const getProxyTenantId = React.cache(async function getProxyTenantId() {
+  return getForwardedTenantId(await headers());
 });
 
 export async function TernSecureProvider(props: TernSecureNextProps) {
@@ -52,7 +58,9 @@ export async function TernSecureProvider(props: TernSecureNextProps) {
     return getNonceHeaders();
   }
 
-  const providerProps = allNextProviderPropsWithEnv({ ...rest });
+  // A static tenantId prop always wins, so the proxy header is only read without one.
+  const proxyTenantId = rest.tenantId == null ? await getProxyTenantId() : null;
+  const providerProps = allNextProviderPropsWithEnv({ ...rest }, { proxyTenantId });
 
   let output: ReactNode;
 

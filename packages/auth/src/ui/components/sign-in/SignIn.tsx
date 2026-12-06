@@ -4,6 +4,7 @@ import React from 'react';
 
 import { normalizeRoutingOptions } from '../../../utils/normalizeRoutingOptions';
 import { SignInContext, SignUpContext, useSignInContext } from '../../ctx';
+import { useTenantIdFromUrl } from '../../hooks/useTenantIdFromUrl';
 import { Route, Switch } from '../../router';
 import type { SignUpCtx } from '../../types';
 import { PasswordReset } from './ResetPassword';
@@ -51,6 +52,7 @@ function SignInRoutes(): React.JSX.Element {
 }
 
 function SignInRoot() {
+  useTenantIdFromUrl();
   const signInContext = useSignInContext();
   const normalizedSignUpContext = {
     componentName: 'SignUp',

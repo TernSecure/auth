@@ -4,3 +4,4 @@ export * from './useNavigateToFlowStart';
 export * from './useEmailLink'
 export * from './useSafeState';
 export * from './useLoadingStatus';
+export * from './useTenantIdFromUrl';
