@@ -60,6 +60,7 @@ import { ALLOWED_PROTOCOLS, buildURL, stripOrigin, windowNavigate } from '../uti
 import { RedirectUrls } from '../utils/redirectUrls';
 import { type ApiClient, createCoreApiClient } from './c_coreApiClient';
 import { eventBus, events } from './events';
+import { createRedirectTenantStore, normalizeTenantId, resolveInitialTenantId } from './tenant';
 
 export function inBrowser(): boolean {
   return typeof window !== 'undefined';
@@ -117,6 +118,7 @@ export class TernSecureAuth implements TernSecureAuthInterface {
   #options: TernSecureAuthOptions = {};
   #authCookieManager?: AuthCookieManager;
   #publicEventBus = createTernAuthEventBus();
+  #redirectTenantStore = createRedirectTenantStore();
 
   signIn!: SignInResource | null | undefined;
   signUp!: SignUpResource | null | undefined;
@@ -213,7 +215,7 @@ export class TernSecureAuth implements TernSecureAuthInterface {
     this.#authCookieManager = new AuthCookieManager();
     this.csrfToken = this.#authCookieManager.getCSRFToken();
 
-    this.signIn = new SignIn(null, this.auth, this.csrfToken);
+    this.signIn = new SignIn(null, this.auth, this.csrfToken, this.#redirectTenantStore);
     this.signUp = new SignUp(null, this.auth);
 
     eventBus.on(events.SessionChanged, () => {
@@ -416,7 +418,7 @@ export class TernSecureAuth implements TernSecureAuthInterface {
       this.#authCookieManager = new AuthCookieManager();
       this.csrfToken = this.#authCookieManager.getCSRFToken();
 
-      this.signIn = new SignIn(null, this.auth, this.csrfToken);
+      this.signIn = new SignIn(null, this.auth, this.csrfToken, this.#redirectTenantStore);
       this.signUp = new SignUp(null, this.auth);
 
       eventBus.on(events.SessionChanged, () => {
@@ -451,8 +453,10 @@ export class TernSecureAuth implements TernSecureAuthInterface {
 
     this.auth = auth;
 
-    if (options?.tenantId) {
-      this.auth.tenantId = options.tenantId;
+    // Always consume the saved redirect tenant so it is used for one page load at most.
+    const tenantId = resolveInitialTenantId(options?.tenantId, this.#redirectTenantStore.consume());
+    if (tenantId) {
+      this.auth.tenantId = tenantId;
     }
 
     this.#configureEmulator();
@@ -499,6 +503,21 @@ export class TernSecureAuth implements TernSecureAuthInterface {
   get currentSession(): SignedInSession | null {
     return this.signedInSession;
   }
+
+  get tenantId(): string | null {
+    return this.auth?.tenantId ?? null;
+  }
+
+  /**
+   * Sets the Firebase tenant for the next sign-in call on the existing Auth instance.
+   * Firebase is not initialized again and the signed-in user, if any, is not changed.
+   */
+  public setTenantId = (tenantId: string | null): void => {
+    if (!this.auth) {
+      throw new Error('[TernSecureAuth] setTenantId() was called before the instance was loaded.');
+    }
+    this.auth.tenantId = normalizeTenantId(tenantId);
+  };
 
   get firebaseApp(): FirebaseApp | undefined {
     return this.firebaseClientApp;

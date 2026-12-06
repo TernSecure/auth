@@ -7,6 +7,7 @@ import { constants } from "@tern-secure/backend";
 import { NextRequest,NextResponse } from 'next/server';
 
 import { constants as nextConstants } from "../constants";
+import { getForwardedRequestHeaders } from "./forwardedRequestHeaders";
 import type { User } from "./types"
 
 const OVERRIDE_HEADERS = 'x-middleware-override-headers';
@@ -209,6 +210,7 @@ export function decorateRequest(
       [constants.Headers.AppCheckToken]: appCheckToken || headers.get(constants.Headers.AppCheckToken) || '',
       [constants.Headers.AuthReason]: reason || '',
       [constants.Headers.TernSecureUrl]: req.ternUrl.toString(),
+      ...getForwardedRequestHeaders({ tenantId: requestData.tenantId }),
       ...(ternsecureRequestData ? { [constants.Headers.TernSecureRequestData]: JSON.stringify(ternsecureRequestData) } : {})
     });
     res.headers.set(nextConstants.Headers.NextRewrite, rewriteURL.href);

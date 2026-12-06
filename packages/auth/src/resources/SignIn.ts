@@ -28,6 +28,7 @@ import {
   signInWithRedirect
 } from 'firebase/auth';
 
+import type { RedirectTenantStore } from '../instance/tenant';
 import { TernSecureBase } from './Base';
 
 type SignInResponse = SignInResponseFromTypes;
@@ -64,11 +65,18 @@ export class SignIn extends TernSecureBase implements SignInResource {
   private csrfToken: string | undefined;
   private _currentUser: TernSecureUser | null = null;
   private _confirmationResult: ConfirmationResult | null = null;
+  private redirectTenantStore: RedirectTenantStore | undefined;
 
-  constructor(data: SignInJson | null = null, auth: Auth, csrfToken: string | undefined) {
+  constructor(
+    data: SignInJson | null = null,
+    auth: Auth,
+    csrfToken: string | undefined,
+    redirectTenantStore?: RedirectTenantStore,
+  ) {
     super();
     this.auth = auth;
     this.csrfToken = csrfToken;
+    this.redirectTenantStore = redirectTenantStore;
     this.fromJSON(data);
   }
 
@@ -437,6 +445,8 @@ export class SignIn extends TernSecureBase implements SignInResource {
     providerName: SupportedProvider,
     options: SocialProviderOptions = {},
   ): Promise<SignInResponse> {
+    // The page reloads after the redirect. Keep the runtime tenant so the result is read for it.
+    this.redirectTenantStore?.save(this.auth.tenantId);
     return this.executeAuthMethod(signInWithRedirect, providerName, options);
   }
 

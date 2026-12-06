@@ -5,8 +5,39 @@ import type {
 import type { NextProviderProcessedProps, TernSecureNextProps } from "../types";
 
 
+export interface ClientTenantSources {
+  /** `tenantId` prop on `TernSecureProvider`. */
+  prop?: string | null;
+  /** Tenant resolved by the proxy for this request. */
+  proxy?: string | null;
+  /** `NEXT_PUBLIC_FIREBASE_TENANT_ID`. */
+  env?: string | null;
+}
+
+/**
+ * Picks the static client tenant: prop, then the tenant resolved by the proxy, then the
+ * environment variable. The URL parameter (`tenantIdParam`) is applied later by `SignIn`
+ * and `SignUp`, and only when this returns an empty value.
+ */
+export const resolveClientTenantId = ({ prop, proxy, env }: ClientTenantSources): string => {
+  if (prop !== undefined && prop !== null) {
+    return prop;
+  }
+  const proxyTenantId = typeof proxy === 'string' ? proxy.trim() : '';
+  if (proxyTenantId) {
+    return proxyTenantId;
+  }
+  return env ?? '';
+};
+
+export interface NextProviderRuntimeValues {
+  /** Tenant the proxy resolved for this request (TAS-9). Used only when no prop is set. */
+  proxyTenantId?: string | null;
+}
+
 export const allNextProviderPropsWithEnv = (
-  nextProps: Omit<TernSecureNextProps, 'children'>
+  nextProps: Omit<TernSecureNextProps, 'children'>,
+  runtime: NextProviderRuntimeValues = {},
 ): any => {
   const {
     tenantId,
@@ -66,7 +97,11 @@ export const allNextProviderPropsWithEnv = (
 
   // Merge config values: props take precedence over environment variables
   //const finalApiKey = propsApiKey ?? envConfig.apiKey;
-  const finalTenantId = tenantId ?? envConfig.tenantId;
+  const finalTenantId = resolveClientTenantId({
+    prop: tenantId,
+    proxy: runtime.proxyTenantId,
+    env: envConfig.tenantId,
+  });
   const finalApiUrl = propsApiUrl ?? envConfig.apiUrl;
   const finalSignInUrl = signInUrl ?? envConfig.signInUrl;
   const finalSignUpUrl = signUpUrl ?? envConfig.signUpUrl;

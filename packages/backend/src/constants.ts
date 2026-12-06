@@ -69,6 +69,7 @@ const Headers = {
   TernSecureRedirectTo: 'x-ternsecure-redirect-to',
   TernSecureRequestData: 'x-ternsecure-request-data',
   TernSecureUrl: 'x-ternsecure-url',
+  TernSecureTenantId: 'x-ternsecure-tenant-id',
   CloudFrontForwardedProto: 'cloudfront-forwarded-proto',
   ContentType: 'content-type',
   ContentSecurityPolicy: 'content-security-policy',
