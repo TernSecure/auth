@@ -20,6 +20,9 @@
 # production
 /build
 
+# browser script copied from packages/auth
+/public/ternsecure/
+
 # misc
 .DS_Store
 *.pem

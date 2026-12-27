@@ -9,6 +9,7 @@
   "commit": false,
   "fixed": [],
   "linked": [],
+  "ignore": ["playground"],
   "access": "public", 
   "baseBranch": "origin/main",
   "updateInternalDependencies": "patch",

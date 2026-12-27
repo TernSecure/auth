@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
 
+// Firebase's sign-in helper pages: a local server in development, Firebase Hosting when deployed.
+const firebaseHelper =
+    process.env.NODE_ENV === 'development'
+        ? 'http://localhost:3001/:path*'
+        : `https://${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}.firebaseapp.com/__/:path*`;
+
 const nextConfig: NextConfig = {
     async headers() {
         return [
@@ -19,7 +25,7 @@ const nextConfig: NextConfig = {
         return [
             {
                 source: '/__/:path*',
-                destination: 'http://localhost:3001/:path*' // Proxy to Backend
+                destination: firebaseHelper
             }
         ]
     }
