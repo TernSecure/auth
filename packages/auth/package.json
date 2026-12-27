@@ -30,6 +30,7 @@
     "dev:types": "tsc -p tsconfig.add.json --watch",
     "dev:watch": "rspack serve --config rspack.config.mjs --env devOrigin=http://localhost:4000",
     "lint": "eslint src",
+    "test": "vitest run",
     "upload:gcs": "node ../../scripts/gcs.mjs",
     "watch": "rspack build --config rspack.config.mjs --env production --watch"
   },

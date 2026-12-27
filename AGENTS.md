@@ -16,7 +16,7 @@ TernSecure Auth is an SDK that adds Firebase Authentication to Next.js and React
 ## Run and check
 
 - Node 24.15 or later, and the pnpm version in `package.json`. Run `pnpm install`, then `pnpm build`: packages import each other's build output, so build again after a change in a package that others use.
-- Before every PR, run `pnpm build` and `pnpm lint` once. CI runs both, but no tests, so run the tests of the packages you changed: `pnpm --filter @tern-secure/backend test` or `pnpm --filter @tern-secure/nextjs test`.
+- Before every PR, run `pnpm build` and `pnpm lint` once. CI runs both, but no tests, so run the tests of the packages you changed: `pnpm --filter <package> test`, for `@tern-secure/auth`, `@tern-secure/backend` and `@tern-secure/nextjs`.
 - `pnpm check-types` covers only `shared` and `types`. The other packages are type-checked by their build. The `backend` build also type-checks its tests, where a dynamic `import()` of a local file needs the `.js` extension.
 - Don't repeat checks that passed or add benchmarks unless asked. For a risky change (cookies, tokens, sessions, redirects, tenants) or a bug that's hard to reproduce, check as much as you need to.
 - In the PR, say what you couldn't check.
