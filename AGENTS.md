@@ -11,7 +11,7 @@ TernSecure Auth is an SDK that adds Firebase Authentication to Next.js and React
 - There are two request processors, both named `c-authenticateRequestProcessor.ts`: `packages/backend/src/tokens` for the proxy and `packages/nextjs/src/app-router/admin` for the API handler. A change to how a request is read usually belongs in both.
 - `firebase-admin` is loaded only through `@tern-secure/backend/admin`. Keep it out of the main entry of `@tern-secure/backend`, which the Next.js proxy imports.
 - `packages/auth` is the browser client and the sign-in UI. Apps load it as a script, not as an import: in development, `packages/nextjs` loads it from `http://localhost:4000`, which `pnpm --filter @tern-secure/auth dev` serves.
-- `apps/test` is a Next.js app for trying changes by hand. It is not in `pnpm-workspace.yaml`, so the root commands skip it.
+- `apps/playground` is a Next.js app for trying changes by hand, locally with `pnpm playground` or on a Vercel preview. It uses the packages in the same branch. The root `build` and `lint` commands, CI and releases skip it because its scripts are named `build:app` and `lint:app`: keep those names. A change to it alone needs no changeset and publishes nothing.
 
 ## Run and check
 
