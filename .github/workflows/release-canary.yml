@@ -5,6 +5,10 @@ on:
   push:
     branches:
       - main
+    # Playground changes, and the lockfile changes they cause, never start a release.
+    paths-ignore:
+      - 'apps/**'
+      - pnpm-lock.yaml
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
