@@ -65,9 +65,15 @@ export function serverCookieHandler(response: Response): CookieStore {
   };
 }
 
+/**
+ * Name prefix of the ID token and refresh token cookies.
+ * Production uses `__Secure-`, not `__Host-`: browsers reject a `__Host-` cookie that has
+ * a `Domain`, which `cookies.domain` sets. `__Secure-` needs the `Secure` attribute on
+ * every write, including a delete.
+ */
 export const getCookiePrefix = (): string => {
   const isProduction = process.env.NODE_ENV === 'production';
-  return isProduction ? '__HOST-' : '__dev_';
+  return isProduction ? '__Secure-' : '__dev_';
 };
 
 export const getCookieName = (baseName: string, prefix?: string): string => {

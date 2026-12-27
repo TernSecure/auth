@@ -1,4 +1,5 @@
 'use server';
+import { getCookieName, getCookiePrefix, resolveCookieOptions } from '@tern-secure/shared/cookie';
 import { handleFirebaseAuthError } from '@tern-secure/shared/errors';
 import type {
   CookieDeleteOptions,
@@ -10,11 +11,6 @@ import type {
 
 import { constants } from '../constants';
 import { getAuthForTenant } from '../utils/admin-init';
-
-
-/**
- * Generates cookie name with optional prefix
- */
 
 const DEFAULT_COOKIE_CONFIG = {
   DEFAULT_EXPIRES_IN_MS: 5 * 60 * 1000, // 5 minutes
@@ -28,13 +24,6 @@ const DEFAULT_COOKIE_OPTIONS = {
   sameSite: 'strict' as const,
   path: '/',
 } as const;
-
-/**
- * Generates cookie name with optional prefix
- */
-const getCookieName = (baseName: string, prefix?: string): string => {
-  return prefix ? `${prefix}${baseName}` : baseName;
-};
 
 /**
  * Creates standard cookie options with optional overrides
@@ -55,14 +44,6 @@ const createCookieOptions = (
     sameSite: overrides?.sameSite ?? DEFAULT_COOKIE_OPTIONS.sameSite,
     path: overrides?.path ?? DEFAULT_COOKIE_OPTIONS.path,
   };
-};
-
-/**
- * Determines the appropriate cookie prefix based on environment and options
- */
-const getCookiePrefix = (): string => {
-  const isProduction = process.env.NODE_ENV === 'production';
-  return isProduction ? '__HOST-' : '__dev_';
 };
 
 /**
@@ -205,17 +186,12 @@ export async function createSessionCookie(
  * @param options - TernSecure handler options containing cookie configurations
  */
 /**
- * Path/domain to delete with. Undefined when no domain is configured, which keeps
- * the original host-only delete behaviour.
+ * Attributes to delete the auth cookies with. `path` and `domain` must match how they were
+ * set. `secure` is required too: a browser ignores a write to a `__Secure-` cookie without it.
  */
-function getCookieDeleteOptions(
-  options?: TernSecureHandlerOptions,
-): CookieDeleteOptions | undefined {
-  const domain = options?.cookies?.domain?.trim();
-  if (!domain) {
-    return undefined;
-  }
-  return { path: options?.cookies?.path ?? DEFAULT_COOKIE_OPTIONS.path, domain };
+function getCookieDeleteOptions(options?: TernSecureHandlerOptions): CookieDeleteOptions {
+  const { path, httpOnly, secure, sameSite, domain } = resolveCookieOptions(options?.cookies);
+  return { path, httpOnly, secure, sameSite, ...(domain ? { domain } : {}) };
 }
 
 export async function clearSessionCookie(
@@ -232,8 +208,6 @@ export async function clearSessionCookie(
 
     const deletionPromises: Promise<void>[] = [];
 
-    // Cookies are only removed when path and domain match how they were set.
-    // Without a configured domain this stays a plain host-only delete.
     const deleteOptions = getCookieDeleteOptions(options);
     const deleteCookie = (name: string) => cookieStore.delete(name, deleteOptions);
 
