@@ -53,6 +53,8 @@ The `cookies` option controls the auth cookies (ID token, refresh token, custom 
 | `priority` | `'high'`                        | |
 | `domain`   | not set (host-only cookie)      | Set it to share the session across subdomains. |
 
+The ID token and refresh token cookies are named with a `__Secure-` prefix in production and `__dev_` otherwise. Browsers only accept `__Secure-` cookies over HTTPS with the `Secure` attribute, so do not set `secure: false` in production.
+
 ### Sharing the session across subdomains
 
 ```ts

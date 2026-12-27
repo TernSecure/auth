@@ -1,3 +1,4 @@
+import { getCookieName, getCookiePrefix } from '@tern-secure/shared/cookie';
 import type { AuthEndpoint, AuthSubEndpoint } from '@tern-secure/types';
 
 import { constants } from '../constants';
@@ -79,13 +80,12 @@ class RequestProcessorContext implements RequestProcessorContext {
   }
 
   private initCookieValues() {
-    const isProduction = process.env.NODE_ENV === 'production';
-    const defaultPrefix = isProduction ? '__HOST-' : '__dev_';
+    const cookiePrefix = getCookiePrefix();
     this.sessionTokenInCookie = this.getCookie(constants.Cookies.Session);
 
     // System-fixed cookies using backend constants
-    this.idTokenInCookie = this.getCookie(`${defaultPrefix}${constants.Cookies.IdToken}`);
-    this.refreshTokenInCookie = this.getCookie(`${defaultPrefix}${constants.Cookies.Refresh}`);
+    this.idTokenInCookie = this.getCookie(getCookieName(constants.Cookies.IdToken, cookiePrefix));
+    this.refreshTokenInCookie = this.getCookie(getCookieName(constants.Cookies.Refresh, cookiePrefix));
     this.csrfTokenInCookie = this.getCookie(constants.Cookies.CsrfToken);
     this.customTokenInCookie = this.getCookie(constants.Cookies.Custom);
     this.ternAuth = Number.parseInt(this.getCookie(constants.Cookies.TernAut) || '0', 10);
