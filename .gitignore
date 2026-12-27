@@ -69,7 +69,6 @@ yarn-error.log*
 *.tsbuildinfo
 
 CLAUDE.md
-gemini.md
 
 .gemini/
 
