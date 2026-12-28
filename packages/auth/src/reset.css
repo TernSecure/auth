@@ -1,0 +1,27 @@
+/*
+ * Undoes the app's own CSS on every element inside `.tern`, so the UI starts from the browser
+ * defaults. It must come before Tailwind, which then adds the package styles on top.
+ *
+ * SVG and iframes are left out because `revert` also drops their `fill`, `width` and `height`
+ * attributes.
+ */
+:where(:not(svg, svg *, iframe)),
+::before,
+::after,
+::placeholder {
+  all: revert;
+}
+
+/* Properties that would otherwise be inherited from the app's page. */
+html {
+  font-size: 1rem;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-align: start;
+  text-indent: 0;
+  text-shadow: none;
+  text-transform: none;
+  white-space: normal;
+  word-spacing: normal;
+}
