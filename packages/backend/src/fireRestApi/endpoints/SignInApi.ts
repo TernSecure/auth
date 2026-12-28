@@ -4,6 +4,8 @@ import { AbstractAPI } from './AbstractApi';
 type ResetPasswordEmailParams = {
     email: string;
     requestType: 'PASSWORD_RESET';
+    /** Firebase tenant of the user. Leave it out for the default pool. */
+    tenantId?: string;
 };
 
 type opts = {

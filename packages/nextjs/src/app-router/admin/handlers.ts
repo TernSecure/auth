@@ -13,6 +13,7 @@ import {
   SessionResponseHelper,
 } from './responses';
 import { processSignInCreate } from './signInCreateHandler';
+import { resolveSignInTenant } from './signInTenant';
 import type { ApiHandlerOptions, SessionSubEndpoint, SignInSubEndpoint, } from './types';
 import {
   extractSessionRequestData,
@@ -152,6 +153,7 @@ const sessionEndpointHandler = async (
 
 const signInEndpointHandler = async (
   context: RequestProcessorContext,
+  config: ApiHandlerOptions,
 ): Promise<Response> => {
   const { subEndpoint, method } = context;
 
@@ -161,38 +163,46 @@ const signInEndpointHandler = async (
 
   const PostHandler = async (subEndpoint: SignInSubEndpoint): Promise<Response> => {
     const create = async (): Promise<Response> => {
-      return await processSignInCreate(context);
+      return await processSignInCreate(context, config);
     };
 
     const passwordResetEmail = async (): Promise<Response> => {
+      const resetFailedResponse = () =>
+        createApiErrorResponse('PASSWORD_RESET_FAILED', 'Failed to send password reset email', 500);
+      let tenantId: string | undefined;
+
       try {
         const body = await context.request.json();
-        const { email } = body;
+        const { email, tenantId: requestedTenantId } = body;
 
         const emailError = validateEmail(email);
         if (emailError) return emailError;
+
+        const tenant = resolveSignInTenant(config.tenantId, requestedTenantId);
+        if (!tenant.valid) return resetFailedResponse();
+        tenantId = tenant.tenantId;
 
         const backendClient = await ternSecureBackendClient();
 
         const response = await backendClient.signIn.resetPasswordEmail(FIREBASE_API_KEY, {
           email,
           requestType: 'PASSWORD_RESET',
+          ...(tenantId && { tenantId }),
         }, {
           appCheckToken: context.appCheckToken,
         });
 
         if (!response) {
-          return createApiErrorResponse(
-            'PASSWORD_RESET_FAILED',
-            'Failed to send password reset email',
-            500,
-          );
+          return resetFailedResponse();
         }
 
         return createApiSuccessResponse({
           email,
         });
       } catch (error) {
+        // Firebase's message tells an unknown tenant from an unknown user. Do not pass it on.
+        if (tenantId) return resetFailedResponse();
+
         return createApiErrorResponse(
           'PASSWORD_RESET_ERROR',
           error instanceof Error
