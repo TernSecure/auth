@@ -2,7 +2,7 @@ import { useTernSecure } from '@tern-secure/shared/react';
 import type { SignUpModalProps } from '@tern-secure/types';
 import React from 'react';
 
-import { SignUpContext } from '../../ctx';
+import { SignUpContext, useSignUpContext } from '../../ctx';
 import { useTenantIdFromUrl } from '../../hooks/useTenantIdFromUrl';
 import { Route, Switch } from '../../router';
 import type { SignUpProps } from '../../types';
@@ -19,8 +19,13 @@ function RedirectToSignUp() {
 
 function SignUpRoutes(): React.JSX.Element {
   useTenantIdFromUrl();
+  const { appearance } = useSignUpContext();
+
   return (
-    <div className="tern">
+    <div
+      className="tern"
+      data-tern-theme={appearance?.theme}
+    >
       <Switch>
         <Route
           path='verify-email-address'

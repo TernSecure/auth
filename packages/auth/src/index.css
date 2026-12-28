@@ -5,7 +5,33 @@
 /* Class names in tests must not end up in the published stylesheet. */
 @source not "./**/__tests__";
 
-@custom-variant dark (&:is(.dark *));
+/*
+ * The UI is dark when `data-tern-theme` on the root element is `dark`, or `auto` on a dark system.
+ * Without the attribute, it is dark inside an element with the app's `dark` class.
+ */
+@custom-variant dark {
+  /* `:where` keeps the specificity of a dark class the same in every case. */
+  &:is(.tern *):where([data-tern-theme='dark'] *, .dark *:not([data-tern-theme] *)) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:is(.tern *):where([data-tern-theme='auto'] *) {
+      @slot;
+    }
+  }
+}
+
+/* The same conditions for the root element itself, which holds the design tokens. */
+@custom-variant dark-root {
+  &:is([data-tern-theme='dark'], .dark:not([data-tern-theme]), .dark *:not([data-tern-theme])) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &[data-tern-theme='auto'] {
+      @slot;
+    }
+  }
+}
 
 :root {
   --tern-background: oklch(1 0 0);
@@ -43,39 +69,52 @@
   --tern-sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
-  --tern-background: oklch(0.145 0 0);
-  --tern-foreground: oklch(0.985 0 0);
-  --tern-card: oklch(0.145 0 0);
-  --tern-card-foreground: oklch(0.985 0 0);
-  --tern-popover: oklch(0.145 0 0);
-  --tern-popover-foreground: oklch(0.985 0 0);
-  --tern-primary: oklch(0.985 0 0);
-  --tern-primary-foreground: oklch(0.205 0 0);
-  --tern-secondary: oklch(0.269 0 0);
-  --tern-secondary-foreground: oklch(0.985 0 0);
-  --tern-muted: oklch(0.269 0 0);
-  --tern-muted-foreground: oklch(0.708 0 0);
-  --tern-accent: oklch(0.269 0 0);
-  --tern-accent-foreground: oklch(0.985 0 0);
-  --tern-destructive: oklch(0.396 0.141 25.723);
-  --tern-destructive-foreground: oklch(0.637 0.237 25.331);
-  --tern-border: oklch(0.269 0 0);
-  --tern-input: oklch(0.269 0 0);
-  --tern-ring: oklch(0.439 0 0);
-  --tern-chart-1: oklch(0.488 0.243 264.376);
-  --tern-chart-2: oklch(0.696 0.17 162.48);
-  --tern-chart-3: oklch(0.769 0.188 70.08);
-  --tern-chart-4: oklch(0.627 0.265 303.9);
-  --tern-chart-5: oklch(0.645 0.246 16.439);
-  --tern-sidebar: oklch(0.205 0 0);
-  --tern-sidebar-foreground: oklch(0.985 0 0);
-  --tern-sidebar-primary: oklch(0.488 0.243 264.376);
-  --tern-sidebar-primary-foreground: oklch(0.985 0 0);
-  --tern-sidebar-accent: oklch(0.269 0 0);
-  --tern-sidebar-accent-foreground: oklch(0.985 0 0);
-  --tern-sidebar-border: oklch(0.269 0 0);
-  --tern-sidebar-ring: oklch(0.439 0 0);
+:root {
+  @variant dark-root {
+    --tern-background: oklch(0.145 0 0);
+    --tern-foreground: oklch(0.985 0 0);
+    --tern-card: oklch(0.145 0 0);
+    --tern-card-foreground: oklch(0.985 0 0);
+    --tern-popover: oklch(0.145 0 0);
+    --tern-popover-foreground: oklch(0.985 0 0);
+    --tern-primary: oklch(0.985 0 0);
+    --tern-primary-foreground: oklch(0.205 0 0);
+    --tern-secondary: oklch(0.269 0 0);
+    --tern-secondary-foreground: oklch(0.985 0 0);
+    --tern-muted: oklch(0.269 0 0);
+    --tern-muted-foreground: oklch(0.708 0 0);
+    --tern-accent: oklch(0.269 0 0);
+    --tern-accent-foreground: oklch(0.985 0 0);
+    --tern-destructive: oklch(0.396 0.141 25.723);
+    --tern-destructive-foreground: oklch(0.637 0.237 25.331);
+    --tern-border: oklch(0.269 0 0);
+    --tern-input: oklch(0.269 0 0);
+    --tern-ring: oklch(0.439 0 0);
+    --tern-chart-1: oklch(0.488 0.243 264.376);
+    --tern-chart-2: oklch(0.696 0.17 162.48);
+    --tern-chart-3: oklch(0.769 0.188 70.08);
+    --tern-chart-4: oklch(0.627 0.265 303.9);
+    --tern-chart-5: oklch(0.645 0.246 16.439);
+    --tern-sidebar: oklch(0.205 0 0);
+    --tern-sidebar-foreground: oklch(0.985 0 0);
+    --tern-sidebar-primary: oklch(0.488 0.243 264.376);
+    --tern-sidebar-primary-foreground: oklch(0.985 0 0);
+    --tern-sidebar-accent: oklch(0.269 0 0);
+    --tern-sidebar-accent-foreground: oklch(0.985 0 0);
+    --tern-sidebar-border: oklch(0.269 0 0);
+    --tern-sidebar-ring: oklch(0.439 0 0);
+  }
+}
+
+/* Native parts such as autofill and scrollbars follow the chosen theme. */
+:root[data-tern-theme='light'] {
+  color-scheme: light;
+}
+:root[data-tern-theme='dark'] {
+  color-scheme: dark;
+}
+:root[data-tern-theme='auto'] {
+  color-scheme: light dark;
 }
 
 @theme inline {

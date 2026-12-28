@@ -4,10 +4,9 @@ const SCOPE = '.tern.tern';
 
 /** Returns the scoped versions of a top-level selector. */
 function scopeSelector(selector) {
-  // Design tokens keep the plain class.
-  if (selector === ':root') return [ROOT];
+  // Design tokens keep the plain class. The rest covers `:root[data-tern-theme='dark']`.
+  if (selector.startsWith(':root')) return [ROOT + selector.slice(':root'.length)];
   if (selector === ':host') return [];
-  if (selector === '.dark') return [`${ROOT} .dark`, `${ROOT}.dark`, `.dark ${ROOT}`];
   if (selector === 'html' || selector === 'body') return [SCOPE];
   if (selector === '*') return [SCOPE, `${SCOPE} *`];
   // Classes and pseudo selectors can also match the root element itself.
