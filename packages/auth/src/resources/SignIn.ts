@@ -84,10 +84,16 @@ export class SignIn extends TernSecureBase implements SignInResource {
     return this._currentUser;
   }
 
+  /** The current tenant, so the server looks for the user where Firebase will sign them in. */
+  private tenantParam(): { tenantId?: string } {
+    const tenantId = this.auth?.tenantId;
+    return tenantId ? { tenantId } : {};
+  }
+
   create = (params: SignInCreateParams): Promise<this> => {
     return this._basePost({
       path: this.pathRoot,
-      body: params
+      body: { ...params, ...this.tenantParam() },
     });
   };
 
@@ -243,6 +249,7 @@ export class SignIn extends TernSecureBase implements SignInResource {
       path: '/sign_ins/resetPasswordEmail',
       body: {
         email,
+        ...this.tenantParam(),
       },
     })
   };

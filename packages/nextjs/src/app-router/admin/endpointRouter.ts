@@ -41,8 +41,8 @@ class SignInsHandler implements EndpointHandler {
     return endpoint === 'sign_ins';
   }
 
-  async handle(context: RequestProcessorContext): Promise<Response> {
-    return await signInEndpointHandler(context);
+  async handle(context: RequestProcessorContext, config: ApiHandlerOptions): Promise<Response> {
+    return await signInEndpointHandler(context, config);
   }
 }
 
