@@ -75,7 +75,7 @@ const TernPasswordField = ({
               type='button'
               onClick={onForgotPassword}
               disabled={disabled}
-              className='tern:ml-auto tern:inline-block tern:text-sm tern:underline-offset-4 hover:tern:underline'
+              className='tern:ml-auto tern:inline-block tern:text-sm tern:underline-offset-4 tern:hover:underline'
             >
               Forgot your password?
             </button>
@@ -97,14 +97,14 @@ const TernPasswordField = ({
         />
         <button
           type='button'
-          className='tern:absolute tern:right-2 tern:top-1/2 tern:h-8 tern:w-8 tern:-translate-y-1/2 hover:tern:bg-transparent'
+          className='tern:absolute tern:right-2 tern:top-1/2 tern:h-8 tern:w-8 tern:-translate-y-1/2 tern:hover:bg-transparent'
           onClick={() => setShowPassword(!showPassword)}
           disabled={disabled}
         >
           {showPassword ? (
-            <EyeOff className='tern:text-muted-foreground hover:tern:text-foreground tern:h-4 tern:w-4' />
+            <EyeOff className='tern:text-muted-foreground tern:hover:text-foreground tern:h-4 tern:w-4' />
           ) : (
-            <Eye className='tern:text-muted-foreground hover:tern:text-foreground tern:h-4 tern:w-4' />
+            <Eye className='tern:text-muted-foreground tern:hover:text-foreground tern:h-4 tern:w-4' />
           )}
           <span className='tern:sr-only'>{showPassword ? 'Hide password' : 'Show password'}</span>
         </button>

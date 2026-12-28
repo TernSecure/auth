@@ -136,7 +136,7 @@ const TernOTPInput = (props: OTPInputProps) => {
                 disabled={feedbackType === 'success' || isLoading}
                 showCounter={feedbackType !== 'success'}
                 throttleTimeInSec={60}
-                className="tern:text-sm tern:text-muted-foreground hover:tern:text-primary tern:underline tern:underline-offset-4"
+                className="tern:text-sm tern:text-muted-foreground tern:hover:text-primary tern:underline tern:underline-offset-4"
             >
                 Resend Code
             </TimerButton>

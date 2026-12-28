@@ -85,7 +85,7 @@ export const CaptchaElement = ({ siteKey, onVerify }: CaptchaElementProps) => {
   return (
     <div
       ref={elementRef}
-      className='min-h-[78px]' // Initial placeholder height to prevent CLS
+      className='tern:min-h-[78px]' // Initial placeholder height to prevent CLS
       style={observedStyles.current} // Apply persisted styles
     />
   );
