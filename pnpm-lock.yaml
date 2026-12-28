@@ -513,9 +513,6 @@ importers:
       postcss-loader:
         specifier: ^8.1.1
         version: 8.2.0(@rspack/core@1.6.5(@swc/helpers@0.5.15))(postcss@8.5.6)(typescript@5.9.3)(webpack@5.103.0(esbuild@0.27.0))
-      postcss-prefix-selector:
-        specifier: ^2.1.1
-        version: 2.1.1(postcss@8.5.6)
       rimraf:
         specifier: ^5.0.10
         version: 5.0.10
@@ -7168,11 +7165,6 @@ packages:
         optional: true
       webpack:
         optional: true
-
-  postcss-prefix-selector@2.1.1:
-    resolution: {integrity: sha512-ZBgf427Et6+XnrnJ9VXtJEKCjJwTvn2wn/qMg+wvvlRhIeFIAxdbrlZZ0CSsWYMJfcyPLBh8ogj5O1kb/Mcx3g==}
-    peerDependencies:
-      postcss: ^8.0.0
 
   postcss-value-parser@4.2.0:
     resolution: {integrity: sha512-1NNCs6uurfkVbeXG4S8JFT9t19m45ICnif8zWLd5oPSZ50QnwMfK+H3jv408d4jw/7Bttv5axS5IiHoLaVNHeQ==}
@@ -15665,10 +15657,6 @@ snapshots:
       webpack: 5.103.0(esbuild@0.27.0)
     transitivePeerDependencies:
       - typescript
-
-  postcss-prefix-selector@2.1.1(postcss@8.5.6):
-    dependencies:
-      postcss: 8.5.6
 
   postcss-value-parser@4.2.0: {}
 
