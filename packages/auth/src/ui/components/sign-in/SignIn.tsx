@@ -22,8 +22,13 @@ function RedirectToSignIn() {
 }
 
 function SignInRoutes(): React.JSX.Element {
+  const { appearance } = useSignInContext();
+
   return (
-    <div className="tern tern:w-full tern:min-h-full">
+    <div
+      className="tern tern:w-full tern:min-h-full"
+      data-tern-theme={appearance?.theme}
+    >
       <Switch>
         <Route path='reset-password'>
           <PasswordReset />

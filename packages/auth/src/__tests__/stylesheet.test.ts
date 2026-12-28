@@ -38,7 +38,7 @@ describe('package stylesheet', () => {
     const unscoped: string[] = [];
     root.walkRules(rule => {
       if (isTopLevelRule(rule)) {
-        unscoped.push(...rule.selectors.filter(selector => !/^(\.dark )?\.tern(?![\w\\-])/.test(selector)));
+        unscoped.push(...rule.selectors.filter(selector => !/^\.tern(?![\w\\-])/.test(selector)));
       }
     });
     expect(unscoped).toEqual([]);
@@ -57,5 +57,25 @@ describe('package stylesheet', () => {
   it('undoes app styles before it adds its own', () => {
     expect(css.indexOf('all: revert')).toBeGreaterThan(-1);
     expect(css.indexOf('all: revert')).toBeLessThan(css.indexOf('box-sizing: border-box'));
+  });
+
+  it('sets the dark tokens for each way of choosing the dark theme', () => {
+    const selectors: string[] = [];
+    root.walkDecls('--tern-background', decl => {
+      const path: string[] = [];
+      for (let node = decl.parent as postcss.Node | undefined; node; node = node.parent) {
+        if (node.type === 'rule') path.unshift((node as Rule).selector);
+        if (node.type === 'atrule') path.unshift(`@${(node as postcss.AtRule).name}`);
+      }
+      selectors.push(path.join(' '));
+    });
+
+    expect(selectors[0]).toBe('.tern');
+    expect(selectors.some(path => path.includes("[data-tern-theme='dark']"))).toBe(true);
+    expect(selectors.some(path => path.includes('.dark *:not([data-tern-theme])'))).toBe(true);
+    // `auto` is only dark when the system is.
+    const auto = selectors.filter(path => path.includes("[data-tern-theme='auto']"));
+    expect(auto.length).toBeGreaterThan(0);
+    expect(auto.every(path => path.includes('@media'))).toBe(true);
   });
 });

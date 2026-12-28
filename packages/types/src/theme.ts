@@ -98,6 +98,12 @@ export type Layout = {
 }
 
 export type TernSecureTheme = {
+  /**
+   * Color theme of the component. `auto` follows the user's system setting.
+   * When it is not set, the component is dark inside an element with the `dark` class.
+   * @default undefined
+   */
+  theme?: 'light' | 'dark' | 'auto';
   appearance?: Appearance;
   layout?: Layout;
 }
