@@ -24,7 +24,7 @@ export const SocialButtons = ({ onProviderClick, disabled, providers }: SocialBu
           onClick={() => onProviderClick(provider)}
           disabled={disabled}
         >
-          <ProviderInitialIcon id={provider.name} className="h-4 w-4" />
+          <ProviderInitialIcon id={provider.name} />
           {provider.name.charAt(0).toUpperCase() + provider.name.slice(1)}
         </Button>
       ))}

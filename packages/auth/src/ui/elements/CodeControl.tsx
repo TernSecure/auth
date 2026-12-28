@@ -324,15 +324,15 @@ export const OTPCodeControl = React.forwardRef<{ reset: any }>((_, ref) => {
     }
   };
 
-  const centerClass = centerAlign ? 'justify-center items-center' : '';
+  const centerClass = centerAlign ? 'tern:justify-center tern:items-center' : '';
 
   return (
     <div
       className={cn(
-        'direction-ltr -ml-1 flex gap-2 p-1',
+        'tern:[direction:ltr] tern:-ml-1 tern:flex tern:gap-2 tern:p-1',
         centerClass,
-        isLoading && 'pointer-events-none opacity-50',
-        feedbackType === 'error' && 'text-red-500',
+        isLoading && 'tern:pointer-events-none tern:opacity-50',
+        feedbackType === 'error' && 'tern:text-red-500',
       )}
     >
       {values.map((value, index: number) => (
@@ -373,9 +373,9 @@ const SingleCharInput = React.forwardRef<
       ref={ref}
       type='text'
       className={cn(
-        'h-10 w-10 rounded-md bg-transparent p-0.5 text-center sm:h-8 sm:w-8',
-        isSuccessfullyFilled ? 'border-green-500' : '',
-        hasError ? 'border-red-500' : '',
+        'tern:h-10 tern:w-10 tern:rounded-md tern:bg-transparent tern:p-0.5 tern:text-center tern:sm:h-8 tern:sm:w-8',
+        isSuccessfullyFilled ? 'tern:border-green-500' : '',
+        hasError ? 'tern:border-red-500' : '',
         className,
       )}
       {...rest}

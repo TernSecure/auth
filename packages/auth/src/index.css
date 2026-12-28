@@ -1,6 +1,9 @@
 @import "tailwindcss" prefix(tern);
 @import "tw-animate-css";
 
+/* Class names in tests must not end up in the published stylesheet. */
+@source not "./**/__tests__";
+
 @custom-variant dark (&:is(.dark *));
 
 :root {

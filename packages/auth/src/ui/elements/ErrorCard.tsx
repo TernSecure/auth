@@ -25,23 +25,23 @@ export const ErrorCard = withCardStateProvider(({
   const errorMessage = message || (card.error as any)?.message || 'An unexpected error occurred';
 
   return (
-    <div className='relative flex justify-center p-6 md:p-10'>
-      <div className='w-full max-w-sm'>
-        <Card className='w-full max-w-md'>
-          <CardHeader className='space-y-1 text-center'>
-            <CardTitle className='font-bold text-destructive'>{cardTitle}</CardTitle>
+    <div className='tern:relative tern:flex tern:justify-center tern:p-6 tern:md:p-10'>
+      <div className='tern:w-full tern:max-w-sm'>
+        <Card className='tern:w-full tern:max-w-md'>
+          <CardHeader className='tern:space-y-1 tern:text-center'>
+            <CardTitle className='tern:font-bold tern:text-destructive'>{cardTitle}</CardTitle>
             <CardDescription>{cardSubtitle}</CardDescription>
           </CardHeader>
-          <CardContent className='grid gap-4'>
+          <CardContent className='tern:grid tern:gap-4'>
             <Alert variant='destructive'>
-              <AlertCircle className='h-4 w-4' />
+              <AlertCircle />
               <AlertTitle>Error</AlertTitle>
               <AlertDescription>{errorMessage}</AlertDescription>
             </Alert>
           </CardContent>
           {onBackLinkClick && (
             <CardFooter>
-              <Button variant='outline' className='w-full' onClick={onBackLinkClick}>
+              <Button variant='outline' className='tern:w-full' onClick={onBackLinkClick}>
                 Go back
               </Button>
             </CardFooter>

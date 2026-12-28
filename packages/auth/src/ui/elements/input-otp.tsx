@@ -15,7 +15,7 @@ function InputOTP({
     <OTPInput
       data-slot="input-otp"
       containerClassName={cn(
-        "flex items-center gap-2 has-disabled:opacity-50",
+        "tern:flex tern:items-center tern:gap-2 tern:has-disabled:opacity-50",
         containerClassName
       )}
       className={cn("tern:disabled:cursor-not-allowed", className)}
