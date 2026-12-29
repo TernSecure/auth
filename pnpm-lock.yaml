@@ -346,6 +346,9 @@ importers:
       '@tern-secure/nextjs':
         specifier: workspace:*
         version: link:../../packages/nextjs
+      '@upstash/redis':
+        specifier: ^1.35.2
+        version: 1.35.7
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1

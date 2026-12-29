@@ -71,7 +71,13 @@ export const authHandlerOptions: ApiHandlerOptions = {
 };
 ```
 
-In the browser:
+The sign-up component then asks for an email address and the code, and no password:
+
+```tsx
+<SignUp strategy='email_code' />
+```
+
+Or build your own screens:
 
 ```ts
 await signUp.sendEmailCode({ email });

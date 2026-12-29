@@ -197,7 +197,7 @@ export const SignInFactorOneCodeForm = (props: SignInFactorOneCodeFormProps) => 
         onCodeEntryFinishedAction={action}
         onResendCodeClicked={handleResend}
         onBackLinkClicked={goBack}
-        inputLabel={props.factor.strategy === 'phone_code' ? 'SignIn PhoneCode' : 'SignIn EmailCode'}
+        inputLabel='Verification code'
         submitButtonText='Continue'
       />
     </>

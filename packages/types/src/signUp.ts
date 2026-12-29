@@ -41,6 +41,8 @@ export interface SignUpResource {
   status: SignUpStatus | null;
   user: TernSecureUser | null;  
   unverifiedFields?: UnverifiedField[];
+  /** The address the last code was sent to, see `sendEmailCode`. */
+  emailAddress: string | null;
   message?: string;
   error?: any;
   withEmailAndPassword: (params: SignUpFormValues) => Promise<SignUpResource>;

@@ -531,6 +531,15 @@ export type SignUpProps = RoutingOptions & {
    */
   signInUrl?: string;
   /**
+   * How the user proves who they are at sign-up.
+   * - `password`: asks for an email address and a password.
+   * - `email_code`: asks only for an email address, then for a code sent to it. No password is
+   *   created. The API handler must allow it: `emailCode` with the `sign_up` flow. The code is
+   *   always needed, whatever `requiresVerification` is.
+   * @default 'password'
+   */
+  strategy?: 'password' | 'email_code';
+  /**
    * Customize UI
    */
   appearance?: SignUpTheme;

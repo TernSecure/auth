@@ -18,10 +18,10 @@ export class SignUp extends TernSecureBase implements SignUpResource {
   status: SignUpStatus | null = null;
   user: TernSecureUser | null = null;
   unverifiedFields?: UnverifiedField[];
+  emailAddress: string | null = null;
   message?: string;
   error?: any;
   private auth: Auth;
-  private emailCodeAddress: string | null = null;
 
   constructor(data: SignUpJson | null = null, auth: Auth) {
     super();
@@ -59,7 +59,7 @@ export class SignUp extends TernSecureBase implements SignUpResource {
   sendEmailCode = async ({ email }: { email: string }): Promise<SignUpResource> => {
     try {
       await this._post({ path: '/sign_ups/create', body: this.emailCodeBody(email) });
-      this.emailCodeAddress = email;
+      this.emailAddress = email;
       this.status = 'missing_requirements';
       this.unverifiedFields = ['email_address'];
       this.message = 'Code sent';
@@ -72,12 +72,12 @@ export class SignUp extends TernSecureBase implements SignUpResource {
 
   attemptEmailCode = async ({ code }: { code: string }): Promise<SignUpResource> => {
     try {
-      if (!this.emailCodeAddress) {
+      if (!this.emailAddress) {
         throw new Error('Ask for a code first.');
       }
       const json = await this._post({
         path: '/sign_ups/attemptEmailCode',
-        body: { ...this.emailCodeBody(this.emailCodeAddress), code },
+        body: { ...this.emailCodeBody(this.emailAddress), code },
       });
       const { user } = await signInWithCustomToken(this.auth, customTokenFrom(json));
       this.user = user;

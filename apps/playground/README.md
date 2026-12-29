@@ -12,6 +12,11 @@ A Next.js app for trying SDK changes from this repo before they are merged. It u
 
 To check production behavior, such as cookie names, run `pnpm build:app` and then `pnpm start` in `apps/playground`.
 
+## Sign-up methods
+
+- `/sign-up` asks for an email address and a password.
+- `/sign-up-code` asks for an email address and a code. Set `EMAIL_CODE_SECRET` (at least 32 random characters) and `EMAIL_CODE_TEST_CODE` (6 digits). The playground sends no emails: use any address at `example.test` and enter the test code. This does not work on a Vercel production deployment.
+
 ## Deploy it to Vercel
 
 - Set the project's Root Directory to `apps/playground`, and keep "Include source files outside of the Root Directory" on. `vercel.json` sets the build command.

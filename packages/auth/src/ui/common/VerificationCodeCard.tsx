@@ -33,6 +33,8 @@ export type VerificationCodeCardProps = {
   ) => void;
   onResendCodeClicked?: React.MouseEventHandler;
   onBackLinkClicked?: React.MouseEventHandler;
+  /** The back link is shown only when this is set. */
+  backLinkText?: string;
 };
 
 export const VerificationCodeCard = (props: PropsWithChildren<VerificationCodeCardProps>) => {
@@ -74,6 +76,7 @@ export const VerificationCodeCard = (props: PropsWithChildren<VerificationCodeCa
             )}
             <TernOTPInput
               {...otp}
+              label={props.inputLabel}
               onResendCode={otp.onResendCode}
             />
             <Button
@@ -83,6 +86,16 @@ export const VerificationCodeCard = (props: PropsWithChildren<VerificationCodeCa
             >
               {props.submitButtonText}
             </Button>
+            {props.backLinkText && (
+              <Button
+                variant='link'
+                className='tern:w-full'
+                disabled={otp.isLoading}
+                onClick={props.onBackLinkClicked}
+              >
+                {props.backLinkText}
+              </Button>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -108,6 +121,7 @@ const TernOTPInput = (props: OTPInputProps) => {
     <div className={cn("tern:flex tern:flex-col tern:gap-4", centerAlign && "tern:items-center")}>
 
         <InputOTP
+            aria-label={props.label}
             maxLength={length}
             value={value}
             onChange={handleChange}
