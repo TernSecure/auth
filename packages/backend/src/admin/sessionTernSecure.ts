@@ -10,7 +10,7 @@ import type {
 } from '@tern-secure/types';
 
 import { constants } from '../constants';
-import { getAuthForTenant } from '../utils/admin-init';
+import { getAuthForTenant, revokeSessionsOf } from '../utils/admin-init';
 
 const DEFAULT_COOKIE_CONFIG = {
   DEFAULT_EXPIRES_IN_MS: 5 * 60 * 1000, // 5 minutes
@@ -199,7 +199,6 @@ export async function clearSessionCookie(
   options?: TernSecureHandlerOptions,
 ): Promise<SessionResult> {
   try {
-    const adminAuth = getAuthForTenant(options?.tenantId || '');
     const cookiePrefix = getCookiePrefix();
 
     // Get the session cookie name for revocation purposes
@@ -239,8 +238,7 @@ export async function clearSessionCookie(
     // Revoke refresh tokens if session cookie exists and revocation is enabled
     if (DEFAULT_COOKIE_CONFIG.REVOKE_REFRESH_TOKENS_ON_SIGNOUT && sessionCookie?.value) {
       try {
-        const decodedClaims = await adminAuth.verifySessionCookie(sessionCookie.value);
-        await adminAuth.revokeRefreshTokens(decodedClaims.sub);
+        await revokeSessionsOf(await getAuthForTenant().verifySessionCookie(sessionCookie.value));
       } catch (revokeError) {
         console.error('[clearSessionCookie] Failed to revoke refresh tokens:', revokeError);
       }

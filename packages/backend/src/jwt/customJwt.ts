@@ -40,6 +40,7 @@ const RESERVED_CLAIMS = [
 async function createCustomTokenJwt(
   uid: string,
   developerClaims?: CustomTokenClaims,
+  tenantId?: string,
 ): Promise<JwtReturnType<string, CustomTokenError>> {
   try {
     const privateKey = process.env.FIREBASE_PRIVATE_KEY;
@@ -92,6 +93,8 @@ async function createCustomTokenJwt(
       exp: now + expiresIn,
       uid: uid,
       ...developerClaims,
+      // Last, so a claim cannot change the tenant.
+      ...(tenantId && { tenant_id: tenantId }),
     };
 
     const jwt = await new SignJWT(payload)
@@ -118,11 +121,15 @@ async function createCustomTokenJwt(
   }
 }
 
+/**
+ * @param tenantId - Firebase tenant of the user. Leave it out for the default pool.
+ */
 export async function createCustomToken(
   uid: string,
   developerClaims?: CustomTokenClaims,
+  tenantId?: string,
 ): Promise<string> {
-  const { data, errors } = await createCustomTokenJwt(uid, developerClaims);
+  const { data, errors } = await createCustomTokenJwt(uid, developerClaims, tenantId);
 
   if (errors) {
     throw errors[0];
