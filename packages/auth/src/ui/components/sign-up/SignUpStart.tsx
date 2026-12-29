@@ -28,7 +28,8 @@ function SignUpStartInternal(): React.JSX.Element {
   const card = useCardState();
   const { navigate } = useRouter();
   const ctx = useSignUpContext();
-  const { afterSignUpUrl, signInUrl, shouldShowForm = true } = ctx;
+  const { afterSignUpUrl, signInUrl, shouldShowForm = true, strategy = 'password' } = ctx;
+  const usesEmailCode = strategy === 'email_code';
   const { createActiveSession } = useTernSecure();
   const ternSecureOptions = useTernSecureOptions();
   const { appName } = ternSecureOptions;
@@ -37,7 +38,8 @@ function SignUpStartInternal(): React.JSX.Element {
   const hasSocialProviders = socialProviders.length > 0;
 
   const defaultValues: SignUpFormValues = {
-    email: '',
+    // Filled in when the user comes back from the code screen to change it.
+    email: (usesEmailCode && signUp?.emailAddress) || '',
     password: '',
   };
 
@@ -45,10 +47,29 @@ function SignUpStartInternal(): React.JSX.Element {
     defaultValues,
     validators: {
       onSubmitAsync: async ({ value }) => {
+        if (usesEmailCode) {
+          return await signUpWithEmailCode(value.email);
+        }
         return await signUpWithPassword(value.email, value.password);
       },
     },
   });
+
+  const signUpWithEmailCode = async (email: string): Promise<void> => {
+    if (!signUp) return;
+    const res = await signUp.sendEmailCode({ email });
+
+    if (res.status === 'error') {
+      card.setError({
+        status: 'error',
+        message: res.message,
+        error: res.error,
+      });
+      return;
+    }
+
+    await navigate('verify-email-code');
+  };
 
   const signUpWithPassword = async (email: string, password: string): Promise<void> => {
     if (!signUp) return;
@@ -122,21 +143,23 @@ function SignUpStartInternal(): React.JSX.Element {
                           )}
                         </form.AppField>
 
-                        <form.AppField name='password'>
-                          {field => (
-                            <field.TernPasswordField
-                              label='Password'
-                              placeholder='Enter your password'
-                              disabled={isSubmitting || card.isLoading}
-                              required
-                            />
-                          )}
-                        </form.AppField>
+                        {!usesEmailCode && (
+                          <form.AppField name='password'>
+                            {field => (
+                              <field.TernPasswordField
+                                label='Password'
+                                placeholder='Enter your password'
+                                disabled={isSubmitting || card.isLoading}
+                                required
+                              />
+                            )}
+                          </form.AppField>
+                        )}
                         <FormButton
                           canSubmit={canSubmit}
                           isSubmitting={isSubmitting}
                           submitText='Continue'
-                          submittingText='Creating Account...'
+                          submittingText={usesEmailCode ? 'Sending code...' : 'Creating Account...'}
                         />
                         {hasSocialProviders && <FieldSeparator>Or continue with</FieldSeparator>}
                       </>

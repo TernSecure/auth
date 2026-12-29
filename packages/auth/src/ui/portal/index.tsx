@@ -1,3 +1,4 @@
+import { useTernSecure } from '@tern-secure/shared/react';
 import type { RoutingOptions } from '@tern-secure/types';
 import React, { Suspense } from 'react';
 import ReactDOM from 'react-dom';
@@ -23,6 +24,12 @@ export function Portal<CtxType extends AvailableComponentCtx>({
   componentName,
   node,
 }: PortalProps<CtxType>) {
+  // The next screen, or a reload on it, must not lose the tenant from the URL.
+  const tenantIdParam = useTernSecure()._internal_getOption('tenantIdParam');
+  const preservedParams = tenantIdParam
+    ? [...PRESERVED_QUERYSTRING_PARAMS, tenantIdParam]
+    : PRESERVED_QUERYSTRING_PARAMS;
+
   const normalizedProps = {
     ...props,
     ...normalizeRoutingOptions({ routing: props?.routing, path: props?.path }),
@@ -46,7 +53,7 @@ export function Portal<CtxType extends AvailableComponentCtx>({
 
     return ReactDOM.createPortal(
       <PathRouter
-        preservedParams={PRESERVED_QUERYSTRING_PARAMS}
+        preservedParams={preservedParams}
         basePath={normalizedProps.path}
       >
         {cml}
@@ -55,7 +62,7 @@ export function Portal<CtxType extends AvailableComponentCtx>({
     );
   }
   return ReactDOM.createPortal(
-    <HashRouter preservedParams={PRESERVED_QUERYSTRING_PARAMS}>{cml}</HashRouter>,
+    <HashRouter preservedParams={preservedParams}>{cml}</HashRouter>,
     node,
   );
 }

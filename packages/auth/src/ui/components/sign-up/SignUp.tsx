@@ -6,6 +6,7 @@ import { SignUpContext, useSignUpContext } from '../../ctx';
 import { useTenantIdFromUrl } from '../../hooks/useTenantIdFromUrl';
 import { Route, Switch } from '../../router';
 import type { SignUpProps } from '../../types';
+import { SignUpEmailCode } from './SignUpEmailCode';
 import { SignUpStart } from './SignUpStart';
 import { SignUpVerifyEmail } from './SignUpVerifyEmail';
 
@@ -32,6 +33,9 @@ function SignUpRoutes(): React.JSX.Element {
           canActivate={ternsecure => !!ternsecure.signUp?.user?.email}
         >
           <SignUpVerifyEmail />
+        </Route>
+        <Route path='verify-email-code'>
+          <SignUpEmailCode />
         </Route>
         <Route index>
           <SignUpStart />

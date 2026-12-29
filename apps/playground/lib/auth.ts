@@ -1,6 +1,9 @@
 import type { ApiHandlerOptions } from '@tern-secure/nextjs/admin';
 
+import { emailCode } from './email-code';
+
 const authHandlerOptions: ApiHandlerOptions = {
+  emailCode,
   cookies: {
     httpOnly: true,
     sameSite: 'strict',
