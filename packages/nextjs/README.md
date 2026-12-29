@@ -32,6 +32,62 @@ NEXT_PUBLIC_FIREBASE_APP_ID=
 FIREBASE_ADMIN_CLIENT_EMAIL=
 FIREBASE_ADMIN_PRIVATE_KEY=
 ``` 
+## One-time codes by email
+
+A code confirms that the user owns an email address, without a password. The SDK creates and checks the codes. Your app provides the store and sends the email, so you can use any service. Codes are off until you set `emailCode` on the API handler:
+
+```ts
+// lib/auth.ts
+import type { ApiHandlerOptions, EmailCodeStore } from '@tern-secure/nextjs/admin';
+import { Redis } from '@upstash/redis';
+
+const redis = Redis.fromEnv();
+const prefix = 'email-code:';
+
+const store: EmailCodeStore = {
+  set: (key, value, ttl) => redis.set(prefix + key, value, { ex: ttl }),
+  get: key => redis.get<string>(prefix + key),
+  delete: async key => (await redis.del(prefix + key)) === 1,
+  // One transaction, so a counter always expires.
+  increment: async (key, ttl) => {
+    const [, value] = await redis
+      .multi()
+      .set(prefix + key, 0, { ex: ttl, nx: true })
+      .incr(prefix + key)
+      .exec<[unknown, number]>();
+    return value;
+  },
+};
+
+export const authHandlerOptions: ApiHandlerOptions = {
+  emailCode: {
+    flows: ['sign_up'],
+    store,
+    sendEmail: async ({ email, code, expiresInMinutes }) => {
+      // Send the email. Throw if your email service did not accept it.
+    },
+    secret: process.env.EMAIL_CODE_SECRET!, // at least 32 random characters
+  },
+};
+```
+
+In the browser:
+
+```ts
+await signUp.sendEmailCode({ email });
+const result = await signUp.attemptEmailCode({ code });
+if (result.status === 'complete') {
+  await createActiveSession({ session: result.user, redirectUrl: '/' });
+}
+```
+
+- **Flows.** `sign_up` creates the account after the correct code, or signs in to the one the address already has. It works in the `tenantId` set on the handler or in the default pool, never in a tenant sent by the browser. `sign_in` lets existing users sign in with the `email_code` strategy, also in a tenant sent by the browser. A code by email is only as safe as the mailbox, so decide whether that is enough before you turn on `sign_in`.
+- **Limits.** A code has 6 digits, works once, only in the browser that asked for it, for 10 minutes. Each hour an address can get 5 emails and has 5 wrong attempts, and an IP address can ask for 20 emails. If the store fails, codes are refused.
+- **IP address.** The SDK reads `x-real-ip`, then the first address in `x-forwarded-for`. If your host does not set these itself, pass `getIpAddress`.
+- **Accounts with an unconfirmed email.** Someone else may have created them. After a correct code, the password is replaced with a random one, linked providers and the phone number are removed, and other sessions end.
+- **Second factor.** Accounts with a second factor can't use a code.
+- **Tests.** Set `testCode` to a fixed 6-digit code for addresses at `example.test`, which then get no email. Leave it out in production. It is ignored when `VERCEL_ENV` is `production`.
+
 ## Auth cookie options
 
 The `cookies` option controls the auth cookies (ID token, refresh token, custom token and `auth_time`). Two places write these cookies, and both accept the same `cookies` option:

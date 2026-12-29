@@ -22,6 +22,7 @@ import {
   OAuthProvider,
   RecaptchaVerifier,
   sendEmailVerification,
+  signInWithCustomToken,
   signInWithEmailAndPassword,
   signInWithPhoneNumber,
   signInWithPopup,
@@ -30,6 +31,7 @@ import {
 
 import type { RedirectTenantStore } from '../instance/tenant';
 import { TernSecureBase } from './Base';
+import { customTokenFrom } from './customToken';
 
 type SignInResponse = SignInResponseFromTypes;
 
@@ -98,11 +100,27 @@ export class SignIn extends TernSecureBase implements SignInResource {
   };
 
   attemptFirstFactor = async (params: AttemptFirstFactorParams): Promise<SignInResource> => {
+    if (params.strategy === 'email_code') {
+      return this.attemptEmailCode(params.code);
+    }
+
     const config = { ...params }
     return this._basePost({
       body: { config, strategy: params.strategy, },
       action: 'attempt_first_factor',
     });
+  };
+
+  /** Checks the code sent by `create`, then signs in to Firebase with the token it gives. */
+  private attemptEmailCode = async (code: string): Promise<SignInResource> => {
+    const json = await this._post({
+      path: '/sign_ins/attemptEmailCode',
+      body: { identifier: this.identifier, code, ...this.tenantParam() },
+    });
+    const { user } = await signInWithCustomToken(this.auth, customTokenFrom(json));
+    this._currentUser = user;
+    this.status = 'success';
+    return this;
   };
 
   attemptPhoneNumberVerification = async (params: { code: string }): Promise<SignInResponse> => {

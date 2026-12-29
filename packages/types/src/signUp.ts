@@ -45,6 +45,17 @@ export interface SignUpResource {
   error?: any;
   withEmailAndPassword: (params: SignUpFormValues) => Promise<SignUpResource>;
   /**
+   * Sends a one-time code to an email address. The account is created only after the
+   * correct code, already confirmed and without a password. Call it again for a new code:
+   * the old one stops working. The server must allow it with the `emailCode` option.
+   */
+  sendEmailCode: (params: { email: string }) => Promise<SignUpResource>;
+  /**
+   * Checks the code from `sendEmailCode` and signs the user in, also when the address
+   * already had an account. `status` is then 'complete' and `user` is set.
+   */
+  attemptEmailCode: (params: { code: string }) => Promise<SignUpResource>;
+  /**
    * @param provider - The identifier of the social provider (e.g., 'google', 'microsoft', 'github').
    * @param options - Optional configuration for the social sign-in flow.
    * @returns A promise that resolves with the sign-in response or void if redirecting.

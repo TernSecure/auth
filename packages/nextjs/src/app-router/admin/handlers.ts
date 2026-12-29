@@ -1,10 +1,12 @@
 import type { RequestProcessorContext } from '@tern-secure/backend';
 import { clearSessionCookie } from '@tern-secure/backend/admin';
 import { ternDecodeJwtUnguarded } from '@tern-secure/backend/jwt';
+import type { SignUpSubEndpoint } from '@tern-secure/types';
 
 import { ternSecureBackendClient } from '../../server/ternsecureClient';
 import { NextCookieStore } from '../../utils/NextCookieAdapter';
 import { FIREBASE_API_KEY } from './constants';
+import { attemptEmailCode, requestEmailCode } from './emailCode';
 import { refreshCookieWithIdToken } from './request';
 import {
   createApiErrorResponse,
@@ -14,14 +16,21 @@ import {
 } from './responses';
 import { processSignInCreate } from './signInCreateHandler';
 import { resolveSignInTenant } from './signInTenant';
-import type { ApiHandlerOptions, SessionSubEndpoint, SignInSubEndpoint, } from './types';
+import type { ApiHandlerOptions, SessionSubEndpoint, SignInSubEndpoint } from './types';
 import {
   extractSessionRequestData,
   validateCsrfToken,
   validateEmail,
   validateIdToken,
+  validateJsonBody,
   validateSubEndpointPresent,
 } from './validators';
+
+/** The JSON object in the body, or an empty one. */
+const readJson = async (context: RequestProcessorContext): Promise<Record<string, unknown>> => {
+  const { body } = await validateJsonBody(context.request);
+  return body && typeof body === 'object' ? body : {};
+};
 
 const sessionEndpointHandler = async (
   context: RequestProcessorContext,
@@ -218,6 +227,8 @@ const signInEndpointHandler = async (
         return create();
       case 'resetPasswordEmail':
         return passwordResetEmail();
+      case 'attemptEmailCode':
+        return attemptEmailCode(context, config, 'sign_in', await readJson(context));
       default:
         return HttpResponseHelper.createSubEndpointNotSupportedResponse();
     }
@@ -233,4 +244,27 @@ const signInEndpointHandler = async (
 
 }
 
-export { sessionEndpointHandler, signInEndpointHandler };
+const signUpEndpointHandler = async (
+  context: RequestProcessorContext,
+  config: ApiHandlerOptions,
+): Promise<Response> => {
+  const subEndpointError = validateSubEndpointPresent(context, 'Sign_ups');
+  if (subEndpointError) return subEndpointError;
+
+  if (context.method !== 'POST') {
+    return HttpResponseHelper.createMethodNotAllowedResponse();
+  }
+
+  const body = await readJson(context);
+
+  switch (context.subEndpoint as SignUpSubEndpoint) {
+    case 'create':
+      return requestEmailCode(context, config, 'sign_up', body);
+    case 'attemptEmailCode':
+      return attemptEmailCode(context, config, 'sign_up', body);
+    default:
+      return HttpResponseHelper.createSubEndpointNotSupportedResponse();
+  }
+};
+
+export { sessionEndpointHandler, signInEndpointHandler, signUpEndpointHandler };

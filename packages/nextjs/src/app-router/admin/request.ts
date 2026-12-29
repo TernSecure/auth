@@ -1,6 +1,8 @@
 import type { AuthenticateRequestOptions } from '@tern-secure/backend';
 import { constants } from '@tern-secure/backend';
+import { assertSessionNotRevoked } from '@tern-secure/backend/admin';
 import { getAuth } from '@tern-secure/backend/auth';
+import { ternDecodeJwtUnguarded } from '@tern-secure/backend/jwt';
 import { getCookieName, getCookiePrefix } from '@tern-secure/shared/cookie';
 
 import { ternSecureBackendClient } from '../../server/ternsecureClient';
@@ -18,6 +20,11 @@ export async function refreshCookieWithIdToken(
   referrer?: string,
   appCheckToken?: string,
 ): Promise<void> {
+  // Only says where to check: assertSessionNotRevoked verifies the token for this tenant.
+  const { data: decoded } = ternDecodeJwtUnguarded(idToken);
+  const claims = decoded?.payload.firebase as { tenant?: string } | undefined;
+  await assertSessionNotRevoked(idToken, claims?.tenant);
+
   const backendClient = await ternSecureBackendClient();
 
   const authOptions: AuthenticateRequestOptions = {

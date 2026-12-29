@@ -126,6 +126,10 @@ export const SignInFactorOneCodeForm = (props: SignInFactorOneCodeFormProps) => 
         let res;
         if (props.factor.strategy === 'phone_code') {
           res = await signIn?.attemptPhoneNumberVerification({ code });
+        } else {
+          // The Continue button passes no code: a complete one was already sent.
+          if (!code) return;
+          res = await signIn?.attemptFirstFactor({ strategy: 'email_code', code });
         }
 
         if (res?.status === 'success') {
@@ -151,6 +155,18 @@ export const SignInFactorOneCodeForm = (props: SignInFactorOneCodeFormProps) => 
     const run = async () => {
       if (props.factor.strategy === 'phone_code' && signIn?.identifier) {
         await sendSmsCode();
+      }
+      if (props.factor.strategy === 'email_code' && signIn?.identifier) {
+        card.clearError();
+        try {
+          await signIn.create({ strategy: 'email_code', identifier: signIn.identifier });
+        } catch (error) {
+          card.setError({
+            status: 'error',
+            message: error instanceof Error ? error.message : 'The code could not be sent.',
+            error,
+          });
+        }
       }
     };
     void run();
@@ -181,7 +197,7 @@ export const SignInFactorOneCodeForm = (props: SignInFactorOneCodeFormProps) => 
         onCodeEntryFinishedAction={action}
         onResendCodeClicked={handleResend}
         onBackLinkClicked={goBack}
-        inputLabel='SignIn PhoneCode'
+        inputLabel={props.factor.strategy === 'phone_code' ? 'SignIn PhoneCode' : 'SignIn EmailCode'}
         submitButtonText='Continue'
       />
     </>

@@ -34,7 +34,7 @@ beforeEach(() => {
   resetPasswordEmail.mockResolvedValue({ email: EMAIL });
 });
 
-describe.each(['password', 'email_code', 'reset_password_email_code'])('sign-in lookup, %s (TAS-36)', strategy => {
+describe.each(['password', 'reset_password_email_code'])('sign-in lookup, %s (TAS-36)', strategy => {
   const create = (tenantId?: unknown, config?: { tenantId?: string }) =>
     send('create', { strategy, identifier: EMAIL, ...(tenantId !== undefined && { tenantId }) }, config);
 

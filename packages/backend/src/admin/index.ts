@@ -24,5 +24,7 @@ export {
 
 export type { SignInAuthObject, RequestState } from '../instance/backendInstance'
 export { createBackendInstance, authenticateRequest, signedIn } from '../instance/backendInstance'
+export { assertSessionNotRevoked, signInVerifiedEmail } from './verifiedEmail'
+export type { VerifiedEmailErrorCode, VerifiedEmailResult } from './verifiedEmail'
 export { RetrieveUser } from './user'
 export type { UserRecord } from './user'

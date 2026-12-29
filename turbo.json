@@ -29,7 +29,8 @@
     "TERN_UI_PORT",
     "TERNSECURE_API_URL",
     "TERNSECURE_API_VERSION",
-    "TERN_ENCRYPTION_KEY"
+    "TERN_ENCRYPTION_KEY",
+    "VERCEL_ENV"
   ],
   "tasks": {
     "build": {
