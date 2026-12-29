@@ -35,3 +35,11 @@ export function getAuthForTenant(tenantId?: string): admin.auth.Auth {
   }
   return admin.auth();
 }
+
+/**
+ * Ends the sessions of the user a verified token belongs to, in that user's own tenant.
+ * The tenant comes from the token: an app with many tenants has no fixed one to configure.
+ */
+export async function revokeSessionsOf(token: admin.auth.DecodedIdToken): Promise<void> {
+  await getAuthForTenant(token.firebase?.tenant).revokeRefreshTokens(token.sub);
+}

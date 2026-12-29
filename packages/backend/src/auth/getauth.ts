@@ -110,6 +110,7 @@ export function getAuth(options: AuthenticateRequestOptions) {
       {
         token: customToken,
         returnSecureToken: true,
+        ...(opts.tenantId && { tenantId: opts.tenantId }),
       },
       {
         referer: opts.referer,
@@ -145,12 +146,21 @@ export function getAuth(options: AuthenticateRequestOptions) {
     //proceed
     //}
 
-    const customToken = await createCustomToken(data.uid, {
-      emailVerified: data.email_verified,
-      source_sign_in_provider: data.firebase.sign_in_provider,
-    });
+    // From the verified token, never from the request. Without it the session would
+    // belong to an account with the same user ID in the default pool (TAS-49).
+    const tenantId = data.firebase.tenant;
+
+    const customToken = await createCustomToken(
+      data.uid,
+      {
+        emailVerified: data.email_verified,
+        source_sign_in_provider: data.firebase.sign_in_provider,
+      },
+      tenantId,
+    );
 
     const idAndRefreshTokens = await customForIdAndRefreshToken(customToken, {
+      tenantId,
       referer: opts.referer,
       appCheckToken: opts.appCheckToken,
     });

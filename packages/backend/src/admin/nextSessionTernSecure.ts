@@ -2,11 +2,16 @@
 
 import { getCookieName, getCookiePrefix } from '@tern-secure/shared/cookie';
 import { handleFirebaseAuthError } from '@tern-secure/shared/errors';
-import type { CookieStore, SessionResult, TernVerificationResult } from '@tern-secure/types';
+import type {
+  CookieStore,
+  DecodedIdToken,
+  SessionResult,
+  TernVerificationResult,
+} from '@tern-secure/types';
 import { cookies } from 'next/headers';
 
 import { constants } from '../constants';
-import { adminTernSecureAuth as adminAuth, getAuthForTenant } from '../utils/admin-init';
+import { adminTernSecureAuth as adminAuth, revokeSessionsOf } from '../utils/admin-init';
 
 const SESSION_CONSTANTS = {
   COOKIE_NAME: constants.Cookies.Session,
@@ -163,8 +168,11 @@ export async function VerifyNextTernSessionCookie(
   }
 }
 
+/**
+ * @param _tenantId - Not used any more: the tenant is read from the session itself (TAS-49).
+ */
 export async function ClearNextSessionCookie(
-  tenantId?: string,
+  _tenantId?: string,
   deleteOptions?: {
     path?: string;
     domain?: string;
@@ -175,7 +183,6 @@ export async function ClearNextSessionCookie(
   },
 ): Promise<SessionResult> {
   try {
-    const tenantAuth = getAuthForTenant(tenantId || '');
     const cookieStore = await cookies();
     const sessionCookie = cookieStore.get(SESSION_CONSTANTS.COOKIE_NAME);
     const cookiePrefix = getCookiePrefix();
@@ -213,13 +220,12 @@ export async function ClearNextSessionCookie(
 
     if (shouldRevokeTokens) {
       try {
-        let userSub: string | undefined;
+        let session: DecodedIdToken | undefined;
 
-        // Try to get user sub from session cookie first
+        // Try the session cookie first
         if (sessionCookie?.value) {
           try {
-            const decodedClaims = await tenantAuth.verifySessionCookie(sessionCookie.value);
-            userSub = decodedClaims.sub;
+            session = await adminAuth.verifySessionCookie(sessionCookie.value);
           } catch (sessionError) {
             debugLog.warn(
               '[ClearNextSessionCookie] Session cookie verification failed:',
@@ -229,21 +235,20 @@ export async function ClearNextSessionCookie(
         }
 
         // If no session cookie, try idToken cookie
-        if (!userSub) {
+        if (!session) {
           if (idTokenCookie?.value) {
             try {
-              const decodedIdToken = await tenantAuth.verifyIdToken(idTokenCookie.value);
-              userSub = decodedIdToken.sub;
+              session = await adminAuth.verifyIdToken(idTokenCookie.value);
             } catch (idTokenError) {
               debugLog.warn('[ClearNextSessionCookie] ID token verification failed:', idTokenError);
             }
           }
         }
 
-        // Revoke tokens if we got a user sub
-        if (userSub) {
-          await tenantAuth.revokeRefreshTokens(userSub);
-          debugLog.log(`[ClearNextSessionCookie] Successfully revoked tokens for user: ${userSub}`);
+        // Revoke tokens if we found the session
+        if (session) {
+          await revokeSessionsOf(session);
+          debugLog.log(`[ClearNextSessionCookie] Successfully revoked tokens for user: ${session.sub}`);
         } else {
           debugLog.warn('[ClearNextSessionCookie] No valid token found for revocation');
         }

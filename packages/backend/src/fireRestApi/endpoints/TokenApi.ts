@@ -15,6 +15,8 @@ type RefreshTokenParams = {
 type IdAndRefreshTokensParams = {
   token: string;
   returnSecureToken?: boolean;
+  /** Tenant the custom token was made for. Without it, Firebase uses the default pool. */
+  tenantId?: string;
 };
 
 type IdAndRefreshTokensOptions = {
