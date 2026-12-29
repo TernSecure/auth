@@ -8,9 +8,11 @@ import type {
   UnverifiedField
 } from '@tern-secure/types';
 import type { Auth } from 'firebase/auth';
-import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
+import { createUserWithEmailAndPassword, sendEmailVerification, signInWithCustomToken } from 'firebase/auth';
 
 import { TernSecureBase } from './Base';
+import { customTokenFrom } from './customToken';
+import { TernSecureAPIResponseError } from './Error';
 
 export class SignUp extends TernSecureBase implements SignUpResource {
   status: SignUpStatus | null = null;
@@ -19,6 +21,7 @@ export class SignUp extends TernSecureBase implements SignUpResource {
   message?: string;
   error?: any;
   private auth: Auth;
+  private emailCodeAddress: string | null = null;
 
   constructor(data: SignUpJson | null = null, auth: Auth) {
     super();
@@ -52,6 +55,59 @@ export class SignUp extends TernSecureBase implements SignUpResource {
       return this;
     }
   };
+
+  sendEmailCode = async ({ email }: { email: string }): Promise<SignUpResource> => {
+    try {
+      await this._post({ path: '/sign_ups/create', body: this.emailCodeBody(email) });
+      this.emailCodeAddress = email;
+      this.status = 'missing_requirements';
+      this.unverifiedFields = ['email_address'];
+      this.message = 'Code sent';
+      this.error = undefined;
+    } catch (error) {
+      this.setEmailCodeError(error);
+    }
+    return this;
+  };
+
+  attemptEmailCode = async ({ code }: { code: string }): Promise<SignUpResource> => {
+    try {
+      if (!this.emailCodeAddress) {
+        throw new Error('Ask for a code first.');
+      }
+      const json = await this._post({
+        path: '/sign_ups/attemptEmailCode',
+        body: { ...this.emailCodeBody(this.emailCodeAddress), code },
+      });
+      const { user } = await signInWithCustomToken(this.auth, customTokenFrom(json));
+      this.user = user;
+      this.status = 'complete';
+      this.unverifiedFields = [];
+      this.message = 'Email address confirmed';
+      this.error = undefined;
+    } catch (error) {
+      this.setEmailCodeError(error);
+    }
+    return this;
+  };
+
+  private emailCodeBody(email: string) {
+    const tenantId = this.auth.tenantId;
+    return { strategy: 'email_code', identifier: email, ...(tenantId && { tenantId }) };
+  }
+
+  private setEmailCodeError(error: unknown): void {
+    this.status = 'error';
+    if (error instanceof TernSecureAPIResponseError) {
+      this.message = error.message;
+      this.error = error.errors[0]?.code;
+      return;
+    }
+    const code = (error as { code?: unknown } | null)?.code;
+    const authError = typeof code === 'string' && code.startsWith('auth/') ? handleFirebaseAuthError(error) : null;
+    this.message = authError?.message ?? (error instanceof Error ? error.message : 'Something went wrong.');
+    this.error = authError?.code ?? 'UNKNOWN_ERROR';
+  }
 
   withSocialProvider(): Promise<void> {
     throw new Error('Method not implemented.');

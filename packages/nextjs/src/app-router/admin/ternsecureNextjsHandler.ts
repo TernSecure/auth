@@ -24,7 +24,9 @@ export function createTernSecureNextJsHandler(options?: ApiHandlerOptions) {
     try {
       
       const ternRequest = createTernSecureRequest(request);
-      const context = createRequestProcessor(ternRequest, config);
+      // The context can end up in debug output, so it does not get the secret.
+      const { emailCode: _emailCode, ...contextOptions } = config;
+      const context = createRequestProcessor(ternRequest, contextOptions);
 
       if (!context.endpoint) {
         return createApiErrorResponse('ENDPOINT_REQUIRED', 'Endpoint is required', 400);

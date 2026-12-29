@@ -7,6 +7,7 @@ import { useSignInContext } from '../../ctx/components/SignIn';
 import { determineCurrentFactor } from '../../ctx/utils';
 import { ErrorCard, LoadingCard, useCardState, withCardStateProvider } from '../../elements';
 import { useRouter } from '../../router';
+import { SignInFactorOneEmailCodeCard } from './SignInFactorOneEmailCodeCard';
 import { SignInFactorOnePasswordCard } from './SignInFactorOnePasswordCard';
 import { SignInFactorOnePhoneCodeCard } from './SignInFactorOnePhoneCodeCard';
 
@@ -78,7 +79,9 @@ function SignInFactorOneInternal(): React.JSX.Element {
           onForgotPassword={handleForgotPassword}
         />
       );
-      case 'phone_code':
+    case 'email_code':
+      return <SignInFactorOneEmailCodeCard factor={{...currentFactor}} />;
+    case 'phone_code':
       return <SignInFactorOnePhoneCodeCard factor={{...currentFactor}} />;
     default:
       return <LoadingCard />;

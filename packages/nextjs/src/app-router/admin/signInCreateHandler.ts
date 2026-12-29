@@ -2,6 +2,7 @@ import type { RequestProcessorContext } from '@tern-secure/backend';
 import { RetrieveUser } from '@tern-secure/backend/admin';
 import type { AuthErrorResponse, SignInCreateParams } from '@tern-secure/types';
 
+import { requestEmailCode } from './emailCode';
 import {
   createApiErrorResponse,
   createApiSuccessResponse,
@@ -23,7 +24,7 @@ const lookupErrorResponse = (error: AuthErrorResponse, tenantId: string | undefi
 
 export const processSignInCreate = async (
   context: RequestProcessorContext,
-  config: Pick<ApiHandlerOptions, 'tenantId'> = {},
+  config: Pick<ApiHandlerOptions, 'tenantId' | 'emailCode'> = {},
 ): Promise<Response> => {
   try {
     const body = await context.request.json();
@@ -56,7 +57,7 @@ export const processSignInCreate = async (
     const { tenantId } = tenant;
 
     if (strategy === 'email_code') {
-      return await processEmailCodeStrategy(identifier, tenantId);
+      return await requestEmailCode(context, config, 'sign_in', body);
     }
 
     if (strategy === 'password') {
@@ -86,54 +87,6 @@ export const processSignInCreate = async (
     );
   }
 };
-
-/**
- * Processes email_code strategy
- * Verifies if user exists by email and returns needs_first_factor status
- */
-export const processEmailCodeStrategy = async (email: string, tenantId?: string): Promise<Response> => {
-  try {
-    const retrieveUser = RetrieveUser(tenantId);
-    const { data: user, error } = await retrieveUser.getUserByEmail(email);
-
-    if (error) {
-      return lookupErrorResponse(error, tenantId);
-    }
-
-    if (!user.emailVerified) {
-      return createApiSuccessResponse({
-        status: 'needs_email_verification',
-        identifier: email,
-        supportedFirstFactors: [{ strategy: 'email_code' }],
-        userId: user.uid,
-        message: 'Email verification required',
-      });
-    }
-
-    return createApiSuccessResponse({
-      status: 'needs_first_factor',
-      identifier: email,
-      supportedFirstFactors: [{ strategy: 'email_code' }],
-      userId: user.uid,
-      message: 'User verified. Proceed with first factor authentication',
-    });
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('no user record')) {
-      return createApiErrorResponse(
-        'USER_NOT_FOUND',
-        'No user found with this email address',
-        404
-      );
-    }
-
-    return createApiErrorResponse(
-      'EMAIL_VERIFICATION_ERROR',
-      error instanceof Error ? error.message : 'Failed to verify email',
-      500
-    );
-  }
-};
-
 
 export const processPasswordStrategy = async (identifier: string, tenantId?: string): Promise<Response> => {
   try {

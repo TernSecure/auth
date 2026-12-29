@@ -17,6 +17,8 @@ import type {
 } from '@tern-secure/types';
 import { type NextResponse } from 'next/server';
 
+import type { EmailCodeOptions } from './emailCode';
+
 
 
 export const DEFAULT_CORS_OPTIONS: CorsOptions = {
@@ -285,6 +287,8 @@ export type ApiHandlerOptions = AuthenticateRequestOptions & {
    * - domain: unset (host-only). Set e.g. '.app.ternsecure.com' to share across subdomains.
    */
   cookies?: CookieOptions;
+  /** One-time codes sent by email. Off unless set. */
+  emailCode?: EmailCodeOptions;
 };
 
 export const DEFAULT_API_HANDLER_OPTIONS: Partial<ApiHandlerOptions> = {

@@ -1,7 +1,7 @@
 import type { RequestProcessorContext } from '@tern-secure/backend';
 import type { AuthEndpoint } from '@tern-secure/types';
 
-import { sessionEndpointHandler, signInEndpointHandler } from './handlers';
+import { sessionEndpointHandler, signInEndpointHandler, signUpEndpointHandler } from './handlers';
 import { createApiErrorResponse } from './responses';
 import type { ApiHandlerOptions } from './types';
 
@@ -46,11 +46,22 @@ class SignInsHandler implements EndpointHandler {
   }
 }
 
+class SignUpsHandler implements EndpointHandler {
+  canHandle(endpoint: AuthEndpoint): boolean {
+    return endpoint === 'sign_ups';
+  }
+
+  async handle(context: RequestProcessorContext, config: ApiHandlerOptions): Promise<Response> {
+    return await signUpEndpointHandler(context, config);
+  }
+}
+
 export class EndpointRouter {
   private static readonly handlers: EndpointHandler[] = [
     new SessionsHandler(),
     new UsersHandler(),
     new SignInsHandler(),
+    new SignUpsHandler(),
   ];
 
   static async route(

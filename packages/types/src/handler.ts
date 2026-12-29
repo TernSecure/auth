@@ -1,10 +1,11 @@
 import type { CookieOptions } from './cookie'
 
-export type AuthEndpoint = 'cookies' | 'sessions' | 'users' | 'sign_ins';
+export type AuthEndpoint = 'cookies' | 'sessions' | 'users' | 'sign_ins' | 'sign_ups';
 export type CookieSubEndpoint = 'get' | 'set' | 'delete' | 'clear' | 'list';
 export type SessionSubEndpoint = 'verify' | 'createsession' | 'refresh' | 'revoke';
-export type SignInSubEndpoint = 'create' | 'resetPasswordEmail';
-export type AuthSubEndpoint = SessionSubEndpoint | SignInSubEndpoint;
+export type SignInSubEndpoint = 'create' | 'resetPasswordEmail' | 'attemptEmailCode';
+export type SignUpSubEndpoint = 'create' | 'attemptEmailCode';
+export type AuthSubEndpoint = SessionSubEndpoint | SignInSubEndpoint | SignUpSubEndpoint;
 export interface CorsOptions {
   allowedOrigins: string[] | '*';
   allowedMethods?: string[];
